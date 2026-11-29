@@ -229,7 +229,8 @@
     "library": {
         "title": "Library",
         "your": "Your playlists",
-        "local": "Local"
+        "local": "Local",
+        "see_all": "See all"
     },
     "offline": {
         "title": "Offline library",
@@ -326,7 +327,8 @@
             "services": {
                 "title": "Services & Endpoints",
                 "description": "List of available endpoints for the selected microservice",
-                "empty": "Endpoints not found"
+                "empty": "Endpoints not found",
+                "error": "Failed to load services"
             }
         },
         "storage": {

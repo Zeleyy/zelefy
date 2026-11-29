@@ -5,13 +5,72 @@
 
     &--row {
         grid-auto-flow: column;
+        grid-auto-columns: var(--card-min, 188px);
         justify-content: start;
-        overflow-x: hidden;
 
-        position: relative;
+        overflow-x: auto;
+        overflow-y: hidden;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+
+        scroll-snap-type: x mandatory;
+
+        @media (prefers-reduced-motion: no-preference) {
+            scroll-behavior: smooth;
+        }
+
+        > * {
+            scroll-snap-align: start;
+        }
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+
+        &[data-prev] {
+            mask-image: linear-gradient(to right, transparent, var(--neutral-900) 32px);
+        }
+        &[data-next] {
+            mask-image: linear-gradient(
+                to right,
+                var(--neutral-900) calc(100% - 32px),
+                transparent
+            );
+        }
+        &[data-prev][data-next] {
+            mask-image: linear-gradient(
+                to right,
+                transparent,
+                var(--neutral-900) 32px,
+                var(--neutral-900) calc(100% - 32px),
+                transparent
+            );
+        }
     }
 
     &--grid {
         grid-template-columns: repeat(auto-fill, minmax(var(--card-min, 188px), 1fr));
     }
+}
+
+.carousel {
+    position: relative;
+    min-width: 0;
+}
+
+.controls {
+    position: absolute;
+    z-index: 2;
+    padding: 0 var(--spacing-sm);
+    pointer-events: none;
+}
+
+.button {
+    pointer-events: all;
+}
+
+.hide {
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
 }

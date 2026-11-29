@@ -1,14 +1,13 @@
 import styles from "./GeneralSettings.module.scss";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { openUrl } from "@tauri-apps/plugin-opener";
-// import { toast } from "sonner";
 import clsx from "clsx";
 import { Button, Flex, Icon, Select, SpinnerLoader, type Option } from "@zelefy/ui";
 import { LANGUAGE_LABELS, SUPPORTED_LANGUAGES } from "@/shared/config";
+import { useSettingsStore } from "@/shared/lib/stores";
 import { useUpdate } from "@/features/update";
 import { SettingsSection } from "@/widgets/sections";
-import { useSettingsStore } from "@/shared/lib/stores";
+import { SettingsLink } from "./settings-link";
 
 const languages: Option[] = SUPPORTED_LANGUAGES.map((lang) => ({
     label: LANGUAGE_LABELS[lang],
@@ -117,27 +116,7 @@ export const GeneralSettings = () => {
             <SettingsSection icon="common-info" title={t("settings.general.about.title")}>
                 <div className={styles.links}>
                     {links.map((l) => (
-                        <Flex
-                            key={l.url}
-                            align="center"
-                            justify="space-between"
-                            gap="sm"
-                            className={styles.link}
-                            onClick={() => void openUrl(l.url)}
-                        >
-                            <Flex gap="sm" align="center">
-                                <div className={styles.link__icon}>
-                                    <Icon name="common-external-link" size={20} />
-                                </div>
-
-                                <Flex direction="column" gap="xs" className={styles.link__meta}>
-                                    <span className={styles.link__title}>{l.title}</span>
-                                    <span className={styles.link__desc}>{l.description}</span>
-                                </Flex>
-                            </Flex>
-
-                            <Icon name="common-external-link" size={18} />
-                        </Flex>
+                        <SettingsLink key={l.url} link={l} />
                     ))}
                 </div>
             </SettingsSection>

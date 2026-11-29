@@ -20,7 +20,7 @@ export const toProfile = (p: LocalProfile): Profile => ({
     bannerSrc: toSrc(p.bannerPath) ?? undefined,
     bio: p.bio,
     location: p.location,
-    createdAt: p.createdAt,
+    createdAt: new Date(p.createdAt).toLocaleDateString("ru-RU", { timeZone: "UTC" }),
 });
 
 export interface UpdateProfileRequest {

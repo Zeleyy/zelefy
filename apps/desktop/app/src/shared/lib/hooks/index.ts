@@ -7,3 +7,4 @@ export {
     type ImageDraft,
     type ImageDraftState,
 } from "./useImageDraft";
+export { useActivationKey } from "./useActivationKey";

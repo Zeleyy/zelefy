@@ -9,28 +9,6 @@ $method-colors: (
     trace: #7d7d7d,
 );
 
-.tabs {
-    display: flex;
-    border-bottom: 1px solid var(--text-secondary);
-}
-
-.tab {
-    border-bottom: 2px solid transparent;
-    margin-bottom: -1px;
-    transition:
-        color 0.15s,
-        border-color 0.15s;
-
-    &:hover {
-        color: var(--text-primary);
-    }
-
-    &--active {
-        border-bottom-color: var(--primary);
-        color: var(--primary);
-    }
-}
-
 .endpoint {
     display: flex;
     align-items: center;
@@ -70,12 +48,4 @@ $method-colors: (
         white-space: nowrap;
         font-family: monospace;
     }
-}
-
-.loaderPlaceholder,
-.empty,
-.error {
-    padding: var(--spacing-md);
-    color: var(--text-secondary);
-    text-align: center;
 }

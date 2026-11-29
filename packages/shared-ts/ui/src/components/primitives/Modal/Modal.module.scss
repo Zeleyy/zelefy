@@ -13,7 +13,7 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     pointer-events: auto;
-    padding: var(--spacing-3xl) 0;
+    padding: var(--spacing-3xl) var(--spacing-xl);
 }
 
 .popup {
@@ -23,7 +23,9 @@
     background: var(--bg-secondary);
     padding: var(--spacing-lg);
     border-radius: var(--radius-lg);
-    min-width: 600px;
+    width: 100%;
+    max-width: var(--max-width, 600px);
+    min-width: 0;
     border: 1px solid var(--border-subtle);
     z-index: 10000;
 

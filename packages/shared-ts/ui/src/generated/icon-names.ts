@@ -6,6 +6,8 @@ export type IconName =
     | "action-refresh"
     | "action-save"
     | "common-check"
+    | "common-chevron-left"
+    | "common-chevron-right"
     | "common-cloud"
     | "common-collapse"
     | "common-database"

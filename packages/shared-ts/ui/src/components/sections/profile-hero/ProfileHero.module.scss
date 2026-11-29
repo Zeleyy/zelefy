@@ -16,7 +16,7 @@
 
     height: clamp(180px, 25cqw, 300px);
 
-    background-image: var(--cover-url, none);
+    background-image: var(--banner-url, none);
     background-size: cover;
     background-position: center;
     background-color: var(--bg-secondary);
@@ -51,6 +51,10 @@
     grid-template-columns: auto 1fr auto;
     align-items: start;
     gap: var(--spacing-lg);
+
+    &--noStats {
+        grid-template-columns: auto 1fr;
+    }
 
     @container (max-width: 767px) {
         grid-template-columns: auto 1fr;

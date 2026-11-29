@@ -17,7 +17,7 @@ export const EditableAvatar = ({
 }: EditableAvatarProps) => (
     <Avatar className={clsx(styles.avatar, className)} {...rest}>
         <div className={styles.overlay}>
-            <Button variant="secondary" type="button" onClick={onEditClick}>
+            <Button variant="secondary" size="small" type="button" onClick={onEditClick}>
                 {action}
             </Button>
         </div>

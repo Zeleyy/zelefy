@@ -1,5 +1,6 @@
 import styles from "./ProfileHero.module.scss";
 import { useState, type CSSProperties } from "react";
+import clsx from "clsx";
 import type { Profile, ProfileId, ProfileStats, SocialLink } from "@zelefy/types";
 import { Button, Flex, Icon } from "../../primitives";
 import { Avatar } from "../../media";
@@ -67,14 +68,16 @@ export const ProfileHero = ({
             className={styles.profile}
             style={
                 {
-                    "--cover-url": `url(${profile.bannerSrc})`,
+                    "--banner-url": `url(${profile.bannerSrc})`,
                 } as CSSProperties
             }
         >
             <div className={styles.banner} aria-hidden="true" />
 
             <div className={styles.content}>
-                <div className={styles.topRow}>
+                <div
+                    className={clsx(styles.topRow, { [styles["topRow--noStats"]]: stats === null })}
+                >
                     <div className={styles.glowWrapper}>
                         <div
                             className={styles.glow}

@@ -3,7 +3,7 @@ import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import clsx from "clsx";
-import { Button, Flex, Select } from "@zelefy/ui";
+import { Button, EmptyState, Flex, Select, SpinnerLoader, Tabs } from "@zelefy/ui";
 import { confirm, useModalStore } from "@/shared/lib/stores";
 import {
     useActiveServer,
@@ -82,10 +82,6 @@ export const NetworkSettings = () => {
         });
     };
 
-    if (servicesError) {
-        return <div className={styles.error}>{t("settings.network.error")}</div>;
-    }
-
     return (
         <>
             <h1>{t("settings.network.title")}</h1>
@@ -120,57 +116,59 @@ export const NetworkSettings = () => {
                 title={t("settings.network.services.title")}
                 description={t("settings.network.services.description")}
             >
-                <div className={styles.tabs} role="tablist">
-                    {isServicesLoading ? (
-                        <div className={styles.loaderPlaceholder}>{t("common.loading")}</div>
-                    ) : (
-                        services.map((s) => {
-                            const isActive = s === activeService;
-                            return (
-                                <Button
-                                    key={s}
-                                    variant="ghost"
-                                    radius="none"
-                                    role="tab"
-                                    aria-selected={isActive}
-                                    onClick={() => selectService(s)}
-                                    className={clsx(styles.tab, {
-                                        [styles["tab--active"]]: isActive,
-                                    })}
-                                >
-                                    {s}
-                                </Button>
-                            );
-                        })
-                    )}
-                </div>
+                {servicesError ? (
+                    <EmptyState
+                        title={t("settings.network.services.error")}
+                        description={String(servicesError)}
+                    />
+                ) : (
+                    <>
+                        {isServicesLoading ? (
+                            <Flex justify="center">
+                                <SpinnerLoader isLoading />
+                            </Flex>
+                        ) : (
+                            <Tabs
+                                shape="underline"
+                                active={activeService}
+                                tabs={services.map((s) => ({ value: s, label: s }))}
+                                onTabClick={(value) => selectService(value)}
+                            />
+                        )}
 
-                <Flex direction="column" gap="3xs" fullWidth className={styles.content}>
-                    {isEndpointsLoading ? (
-                        <div className={styles.loaderPlaceholder}>{t("common.loading")}</div>
-                    ) : endpoints.length === 0 ? (
-                        <div className={styles.empty}>{t("settings.network.services.empty")}</div>
-                    ) : (
-                        endpoints.map((ep) => {
-                            const methodKey = ep.method?.toLowerCase() ?? "unknown";
-                            return (
-                                <div key={`${ep.method}-${ep.path}`} className={styles.endpoint}>
-                                    <span
-                                        className={clsx(
-                                            styles.endpoint__method,
-                                            styles[`endpoint__method--${methodKey}`],
-                                        )}
-                                    >
-                                        {ep.method}
-                                    </span>
-                                    <span className={styles.endpoint__path} title={ep.path}>
-                                        {ep.path}
-                                    </span>
-                                </div>
-                            );
-                        })
-                    )}
-                </Flex>
+                        <Flex direction="column" gap="3xs" fullWidth className={styles.content}>
+                            {isEndpointsLoading ? (
+                                <Flex justify="center">
+                                    <SpinnerLoader isLoading />
+                                </Flex>
+                            ) : endpoints.length === 0 ? (
+                                <EmptyState title={t("settings.network.services.empty")} />
+                            ) : (
+                                endpoints.map((ep) => {
+                                    const methodKey = ep.method?.toLowerCase() ?? "unknown";
+                                    return (
+                                        <div
+                                            key={`${ep.method}-${ep.path}`}
+                                            className={styles.endpoint}
+                                        >
+                                            <span
+                                                className={clsx(
+                                                    styles.endpoint__method,
+                                                    styles[`endpoint__method--${methodKey}`],
+                                                )}
+                                            >
+                                                {ep.method}
+                                            </span>
+                                            <span className={styles.endpoint__path} title={ep.path}>
+                                                {ep.path}
+                                            </span>
+                                        </div>
+                                    );
+                                })
+                            )}
+                        </Flex>
+                    </>
+                )}
             </SettingsSection>
         </>
     );

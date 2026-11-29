@@ -5,7 +5,8 @@
     border-radius: var(--radius-md);
     overflow: hidden;
 
-    &:hover {
+    &:hover,
+    &:focus-within {
         .banner__actions {
             opacity: 1;
         }

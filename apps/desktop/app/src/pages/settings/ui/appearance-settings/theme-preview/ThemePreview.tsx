@@ -1,6 +1,7 @@
 import styles from "./ThemePreview.module.scss";
 import clsx from "clsx";
 import type { Theme } from "@/shared/lib/stores";
+import { useActivationKey } from "@/shared/lib/hooks";
 
 interface ThemePreviewProps {
     theme: Theme;
@@ -10,11 +11,16 @@ interface ThemePreviewProps {
 }
 
 export const ThemePreview = ({ theme, title, isActive, onSelect }: ThemePreviewProps) => {
+    const onKeyDown = useActivationKey(() => onSelect?.(theme));
+
     return (
         <div
             className={clsx(styles.preview, { [styles["preview--active"]]: isActive })}
             onClick={() => onSelect?.(theme)}
+            onKeyDown={onKeyDown}
             data-theme={theme}
+            data-focusable
+            tabIndex={0}
         >
             <div className={styles.frame}>
                 <div className={styles.titlebar}>

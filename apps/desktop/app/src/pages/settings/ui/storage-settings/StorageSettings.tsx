@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import clsx from "clsx";
 import { Button, Dropdown, Flex, formatBytes, Icon, Input } from "@zelefy/ui";
 import { selectDirectory } from "@/shared/lib/utils";
+import { useActivationKey } from "@/shared/lib/hooks";
 import { useCacheStore } from "@/shared/lib/stores";
 import {
     useCreateLibrary,
@@ -37,6 +38,10 @@ export const StorageSettings = () => {
             updateLibraryPath({ libraryId, path: selected });
         }
     };
+
+    const onKeyDown = useActivationKey(() => {
+        void handleBrowseFolder();
+    });
 
     const handleBrowseCacheFolder = async (currentPath: string) => {
         const selected = await selectDirectory(currentPath);
@@ -147,6 +152,8 @@ export const StorageSettings = () => {
                         onClick={() => {
                             void handleBrowseFolder();
                         }}
+                        onKeyDown={onKeyDown}
+                        tabIndex={0}
                     >
                         <div className={styles.actionContent}>
                             <span className={styles.actionIcon}>+</span>

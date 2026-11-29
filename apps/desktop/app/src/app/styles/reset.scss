@@ -86,7 +86,8 @@ select {
 }
 
 button,
-a {
+a,
+[data-focusable] {
     outline: 1px solid transparent;
     outline-offset: 2px;
 

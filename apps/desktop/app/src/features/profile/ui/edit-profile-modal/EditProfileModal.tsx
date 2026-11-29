@@ -36,6 +36,7 @@ export const EditProfileModal = ({ profileId, onClose }: ModalComponentProps<"ed
     return (
         <Modal
             title={t("modal.edit_profile.title")}
+            maxWidth={800}
             open
             onOpenChange={(open) => !open && onClose()}
             actions={

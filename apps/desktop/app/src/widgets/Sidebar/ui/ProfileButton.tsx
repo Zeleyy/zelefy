@@ -24,6 +24,16 @@ export const ProfileButton = ({ isMinified, className, labelClassName }: Profile
             className={className}
             title={isMinified ? profile.displayName : undefined}
             aria-label={profile.displayName}
+            style={{
+                backgroundImage: profile.bannerSrc
+                    ? `linear-gradient(
+                        color-mix(in srgb, var(--bg-secondary) 60%, transparent),
+                        color-mix(in srgb, var(--bg-secondary) 60%, transparent)
+                    ), url(${profile.bannerSrc})`
+                    : undefined,
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+            }}
         >
             <Avatar
                 src={profile.avatarSrc}
@@ -32,7 +42,18 @@ export const ProfileButton = ({ isMinified, className, labelClassName }: Profile
                 name={profile.displayName}
                 size="xs"
             />
-            <span className={labelClassName}>{profile.displayName}</span>
+            <span
+                className={labelClassName}
+                style={
+                    profile.bannerSrc
+                        ? {
+                              color: "var(--primary)",
+                          }
+                        : undefined
+                }
+            >
+                {profile.displayName}
+            </span>
         </Button>
     );
 };

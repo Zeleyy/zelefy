@@ -113,6 +113,11 @@
             justify-content: center;
             transition: all 0.15s ease;
 
+            &:focus-visible {
+                outline: none;
+            }
+
+            &:focus-visible,
             &:hover {
                 background-color: var(--bg-surface-hover);
                 border-color: var(--accent);
