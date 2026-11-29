@@ -38,6 +38,14 @@ export const Select = ({
 
     const selected = options.find((o) => o.value === value);
 
+    const handleSelect = (option: Option) => {
+        if (option.disabled) return;
+        if (option.value !== value) {
+            onChange?.(option.value);
+        }
+        setIsOpen(false);
+    };
+
     return (
         <div
             ref={ref}
@@ -51,19 +59,26 @@ export const Select = ({
                 {selected ? selected.label : placeholder}
             </button>
 
-            <ul className={clsx(styles.options, { [styles["options--show"]]: isOpen })}>
+            <ul
+                role="listbox"
+                className={clsx(styles.options, { [styles["options--show"]]: isOpen })}
+            >
                 {options.length === 0 && <li className={styles.noOptions}>Нет вариантов</li>}
 
                 {options.map((option) => (
                     <li
                         key={option.value}
-                        onClick={() => {
-                            if (option.disabled) return;
-                            if (option.value !== value) {
-                                onChange?.(option.value);
+                        onClick={() => handleSelect(option)}
+                        onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                handleSelect(option);
                             }
-                            setIsOpen(false);
                         }}
+                        tabIndex={option.disabled ? -1 : 0}
+                        role="option"
+                        aria-selected={option.value === value}
+                        aria-disabled={option.disabled}
                         className={clsx(styles.option, {
                             [styles["option--selected"]]: option.value === value,
                             [styles["option--disabled"]]: option.disabled,

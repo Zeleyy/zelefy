@@ -1,8 +1,8 @@
 import styles from "./EditableCover.module.scss";
 import type { ReactNode } from "react";
-import { Cover, type CoverProps } from "../Cover";
-import { Button } from "../../../primitives";
 import clsx from "clsx";
+import { Button } from "../../../primitives";
+import { Cover, type CoverProps } from "../Cover";
 
 export interface EditableCoverProps extends CoverProps {
     action?: ReactNode;

@@ -40,10 +40,10 @@
     background-color: var(--bg-primary);
     padding: var(--spacing-sm);
     transition: border var(--transition-fast);
+    cursor: pointer;
 
     &:hover {
         border-color: var(--primary);
-        cursor: pointer;
 
         .link__icon {
             box-shadow: 0 0 16px 4px var(--primary-subtle-border);

@@ -121,9 +121,15 @@ $select-transition: var(--transition-fast);
     cursor: pointer;
     user-select: none;
     transition: background-color $select-transition;
+    outline: 1px solid transparent;
+    outline-offset: 2px;
 
     &:hover {
         background: $select-option-hover;
+    }
+
+    &:focus:not(:disabled):not(&--disabled) {
+        outline-color: var(--primary);
     }
 
     &--active,

@@ -14,14 +14,20 @@
         border-color 0.2s ease,
         color 0.2s ease,
         opacity 0.2s ease;
-    outline: none;
+    outline: 1px solid transparent;
+    outline-offset: 2px;
     user-select: none;
     flex-shrink: 0;
+    gap: var(--spacing-2xs);
 
     &:disabled,
     &--disabled {
         opacity: 0.5;
         pointer-events: none;
+    }
+
+    &:focus-visible:not(:disabled):not(&--disabled) {
+        outline-color: var(--primary);
     }
 
     /* Varianty */
@@ -35,6 +41,19 @@
 
         &:active:not(:disabled) {
             background-color: var(--primary-active);
+        }
+    }
+
+    &--accent {
+        background-color: var(--accent);
+        color: var(--text-on-accent);
+
+        &:hover:not(:disabled) {
+            background-color: var(--accent-hover);
+        }
+
+        &:active:not(:disabled) {
+            background-color: var(--accent-active);
         }
     }
 

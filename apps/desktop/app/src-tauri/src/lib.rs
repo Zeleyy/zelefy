@@ -14,6 +14,7 @@ use crate::{cache::AppCache, commands::libraries::refresh_asset_scope};
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_clipboard::init())
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             if let Some(window) = app.get_webview_window("main") {
                 let _ = window.unminimize();
@@ -121,6 +122,12 @@ pub fn run() {
             commands::playlists::add_local_playlist_track_end,
             commands::playlists::remove_local_playlist_track,
             commands::playlists::replace_local_playlist_track,
+            commands::profiles::get_local_profile_by_id,
+            commands::profiles::get_local_profiles_by_ids,
+            commands::profiles::update_local_profile,
+            commands::profiles::get_local_profile_links,
+            commands::profiles::update_local_profile_links,
+            commands::profiles::get_local_profile_stats,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

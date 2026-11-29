@@ -1,17 +1,13 @@
 import { useTranslation } from "react-i18next";
 import { Outlet, useMatch, useNavigate, useSearchParams } from "react-router";
 import { EmptyState, Flex, Tabs } from "@zelefy/ui";
-import { useSearchStore } from "@/shared/lib/stores";
+import { isSearchTab, useSearchStore, useSearchTabStore } from "@/shared/lib/stores";
 import { useDebounce } from "@/shared/lib/hooks";
 import { useActiveServer } from "@/entities/server";
+import type { SearchType } from "../model";
+import { useCallback } from "react";
 
 export type SearchSource = "all" | "local" | "remote";
-
-const SEARCH_TYPES = ["tracks", "playlists", "users"] as const;
-type SearchType = (typeof SEARCH_TYPES)[number];
-
-const isSearchType = (v: string | undefined): v is SearchType =>
-    SEARCH_TYPES.includes(v as SearchType);
 
 const parseSource = (v: string | null): SearchSource =>
     v === "local" || v === "remote" ? v : "all";
@@ -22,9 +18,10 @@ export const SearchPage = () => {
     const [params, setParams] = useSearchParams();
 
     const typeParam = useMatch("/search/:type")?.params.type;
-    const type: SearchType = isSearchType(typeParam) ? typeParam : "tracks";
+    const type: SearchType = isSearchTab(typeParam) ? typeParam : "tracks";
     const source = parseSource(params.get("source"));
 
+    const setLastTab = useSearchTabStore((s) => s.setLastTab);
     const q = useSearchStore((s) => s.q);
     const debouncedQ = useDebounce(q, 500, "");
     const { data: activeServer } = useActiveServer();
@@ -34,18 +31,26 @@ export const SearchPage = () => {
     const isTyping = trimmedQ !== trimmedDebouncedQ;
     const hasDebouncedQuery = trimmedDebouncedQ.length > 0;
 
-    const handleSourceChange = (next: SearchSource) =>
-        setParams(
-            (prev) => {
-                if (next === "all") prev.delete("source");
-                else prev.set("source", next);
-                return prev;
-            },
-            { replace: true },
-        );
+    const handleSourceChange = useCallback(
+        (next: SearchSource) =>
+            setParams(
+                (prev) => {
+                    if (next === "all") prev.delete("source");
+                    else prev.set("source", next);
+                    return prev;
+                },
+                { replace: true },
+            ),
+        [setParams],
+    );
 
-    const handleTypeChange = (next: SearchType) =>
-        navigate({ pathname: `/search/${next}`, search: params.toString() });
+    const handleTypeChange = useCallback(
+        async (next: SearchType) => {
+            setLastTab(next);
+            await navigate({ pathname: `/search/${next}`, search: params.toString() });
+        },
+        [setLastTab, navigate, params],
+    );
 
     return (
         <Flex direction="column" align="center" gap="lg">
@@ -80,24 +85,7 @@ export const SearchPage = () => {
             ) : source === "remote" ? (
                 <EmptyState title={t("common.in_development")} />
             ) : (
-                <>
-                    <Outlet context={{ query: trimmedDebouncedQ, source, isTyping }} />
-                    {/* {type === "tracks" && (
-                        <SearchTracks
-                            query={trimmedDebouncedQ}
-                            source={source}
-                            isTyping={isTyping}
-                        />
-                    )}
-                    {type === "playlists" && (
-                        <SearchPlaylists
-                            query={trimmedDebouncedQ}
-                            source={source}
-                            isTyping={isTyping}
-                        />
-                    )}
-                    {type === "users" && <EmptyState title={t("common.in_development")} />} */}
-                </>
+                <Outlet context={{ query: trimmedDebouncedQ, source, isTyping }} />
             )}
         </Flex>
     );

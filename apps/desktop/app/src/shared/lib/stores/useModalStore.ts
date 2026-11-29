@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { TrackId } from "@zelefy/types";
+import type { ProfileId, TrackId } from "@zelefy/types";
 import type { PlaylistId } from "@/entities/playlist";
 
 export interface ModalPropsMap {
@@ -8,6 +8,7 @@ export interface ModalPropsMap {
     editTrack: { trackId: TrackId };
     importTracks: { paths: string[] };
     addServer: {};
+    editProfile: { profileId: ProfileId };
 }
 
 export type ModalName = keyof ModalPropsMap;

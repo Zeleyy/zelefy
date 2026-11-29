@@ -1,0 +1,22 @@
+.avatar {
+    &:hover {
+        .overlay {
+            opacity: 1;
+        }
+    }
+}
+
+.overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: var(--spacing-xl);
+
+    background-color: var(--backdrop);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}

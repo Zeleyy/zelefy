@@ -1,1 +1,1 @@
-export { CoverEditor, type CoverDraft } from "./CoverEditor";
+export { CoverEditor } from "./CoverEditor";

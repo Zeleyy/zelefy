@@ -2,8 +2,10 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button, Flex, InputLabel, Modal, SpinnerLoader } from "@zelefy/ui";
 import type { ModalComponentProps } from "@/shared/lib/stores";
+import { useImageDraft } from "@/shared/lib/hooks";
+import { toSrc } from "@/shared/lib/utils";
+import { CoverEditor } from "@/shared/ui";
 import { useLocalTrackDetails, useUpdateLocalTrack } from "../../hooks";
-import { CoverEditor, type CoverDraft } from "@/shared/ui";
 
 type EditableField = "title" | "metadataArtist" | "genre" | "bpm" | "keySignature" | "description";
 
@@ -27,7 +29,8 @@ export const EditTrackModal = ({ trackId, onClose }: ModalComponentProps<"editTr
     const { data: track, isLoading } = useLocalTrackDetails(numericId);
 
     const { mutate: updateLocalTrack } = useUpdateLocalTrack();
-    const [coverDraft, setCoverDraft] = useState<CoverDraft>(undefined);
+
+    const cover = useImageDraft(toSrc(track?.image?.fullPath));
 
     const [draft, setDraft] = useState({
         title: "",
@@ -70,7 +73,7 @@ export const EditTrackModal = ({ trackId, onClose }: ModalComponentProps<"editTr
                     bpm: draft.bpm ? Number(draft.bpm) : null,
                     keySignature: draft.keySignature || null,
                     description: draft.description || null,
-                    newCoverPath: coverDraft,
+                    newCoverPath: cover.draft,
                 },
             },
             {
@@ -97,14 +100,7 @@ export const EditTrackModal = ({ trackId, onClose }: ModalComponentProps<"editTr
                 <SpinnerLoader isLoading />
             ) : (
                 <Flex as="form" gap="lg">
-                    <CoverEditor
-                        imageSrc={track?.image?.fullPath}
-                        value={coverDraft}
-                        onSelect={setCoverDraft}
-                        onClear={() => setCoverDraft(null)}
-                        onRestore={() => setCoverDraft(undefined)}
-                        alt={draft.title}
-                    />
+                    <CoverEditor image={cover} alt={track.title} seed={track.title} />
 
                     <Flex direction="column" gap="md" fullWidth>
                         {fields.map((field) => (

@@ -25,7 +25,6 @@ export const Confirm = ({
     confirmLabel,
     cancelLabel,
     variant = "default",
-    containerId = "modal-root",
     onConfirm,
     onCancel,
 }: ConfirmProps) => {
@@ -59,7 +58,6 @@ export const Confirm = ({
             open={open}
             onOpenChange={handleOpenChange}
             title={title}
-            containerId={containerId}
             className={styles.popup}
             actions={
                 <Flex justify="flex-end" gap="sm">

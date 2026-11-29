@@ -85,10 +85,14 @@ select {
     font: inherit;
 }
 
-input,
-textarea,
-button {
-    outline: none;
+button,
+a {
+    outline: 1px solid transparent;
+    outline-offset: 2px;
+
+    &:focus-visible:not(:disabled) {
+        outline-color: var(--primary);
+    }
 }
 
 button {

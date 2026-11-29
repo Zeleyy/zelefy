@@ -10,7 +10,7 @@
         .navButton {
             gap: 0;
 
-            span {
+            .label {
                 visibility: hidden;
                 width: 0;
             }
@@ -26,6 +26,7 @@
     gap: var(--spacing-xs);
     color: var(--text-secondary);
     transition: all var(--transition-fast, 0.15s ease);
+    white-space: nowrap;
 
     > svg,
     > img {
@@ -42,9 +43,4 @@
             background-color: var(--primary) !important;
         }
     }
-}
-
-.avatar {
-    border-radius: 50%;
-    object-fit: cover;
 }

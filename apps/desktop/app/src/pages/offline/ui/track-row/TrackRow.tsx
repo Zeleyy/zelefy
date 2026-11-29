@@ -31,7 +31,12 @@ export const TrackRow = memo(
                 <span className={styles.index}>{index + 1}</span>
 
                 <div className={styles.track}>
-                    <Cover alt={track?.title ?? ""} src={track?.coverSrc ?? undefined} size="xs" />
+                    <Cover
+                        alt={track?.title ?? ""}
+                        seed={track?.title}
+                        src={track?.coverSrc ?? undefined}
+                        size="xs"
+                    />
                     <div className={styles.info}>
                         <span className={styles.title}>{track?.title}</span>
                         <span className={styles.artist}>{track?.metadataArtist}</span>

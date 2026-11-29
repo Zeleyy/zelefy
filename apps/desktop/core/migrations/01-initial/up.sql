@@ -157,6 +157,12 @@ CREATE INDEX idx_profiles_banner_file ON profiles (banner_file_id)
 WHERE
     banner_file_id IS NOT NULL;
 
+INSERT INTO
+    profiles (profile_id, display_name, permalink)
+VALUES
+    (0, "Local User", "local");
+
+-- 
 CREATE TABLE remote_profiles (
     profile_id INTEGER PRIMARY KEY REFERENCES profiles (profile_id) ON DELETE CASCADE,
     server_id INTEGER NOT NULL REFERENCES servers (server_id) ON DELETE CASCADE,
@@ -183,12 +189,13 @@ CREATE INDEX idx_remote_profiles_user_id ON remote_profiles (remote_id);
 
 -- 
 CREATE TABLE profile_social_links (
-    profile_social_link_id INTEGER PRIMARY KEY,
     profile_id INTEGER NOT NULL REFERENCES profiles (profile_id) ON DELETE CASCADE,
     platform TEXT NOT NULL,
     url TEXT NOT NULL,
-    UNIQUE (profile_id, platform)
-) STRICT;
+    position INTEGER NOT NULL,
+    PRIMARY KEY (profile_id, platform)
+) STRICT,
+WITHOUT ROWID;
 
 -- 
 --

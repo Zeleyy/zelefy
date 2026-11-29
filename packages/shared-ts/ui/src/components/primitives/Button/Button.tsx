@@ -9,7 +9,7 @@ import React, {
 } from "react";
 import clsx from "clsx";
 
-type ButtonVariant = "primary" | "secondary" | "outline" | "ghost";
+type ButtonVariant = "primary" | "accent" | "secondary" | "outline" | "ghost";
 type ButtonSize = "small" | "medium" | "large";
 type ButtonRadius = "none" | "xs" | "sm" | "md" | "lg" | "xl" | "full";
 

@@ -11,10 +11,10 @@
     border-radius: var(--radius-md);
     border: 1px solid transparent;
     overflow: hidden;
+    cursor: pointer;
 
     &:hover {
         background-color: var(--bg-surface);
-        cursor: pointer;
 
         &.row--draggable {
             .row__indexNumber {

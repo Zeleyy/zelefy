@@ -13,4 +13,5 @@ export {
     confirm,
 } from "./useConfirmStore";
 export { useSearchStore } from "./useSearchStore";
+export { SEARCH_TABS, useSearchTabStore, isSearchTab, type SearchTab } from "./useSearchTabStore";
 export * from "./useSearchHistoryStore";

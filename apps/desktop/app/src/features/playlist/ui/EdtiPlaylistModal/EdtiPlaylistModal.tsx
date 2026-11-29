@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button, Flex, InputLabel, Modal, SpinnerLoader } from "@zelefy/ui";
+import { toSrc } from "@/shared/lib/utils";
 import type { ModalComponentProps } from "@/shared/lib/stores";
-import { useLocalPlaylist, useUpdateLocalPlaylist } from "../../hooks";
+import { useImageDraft } from "@/shared/lib/hooks";
+import { CoverEditor } from "@/shared/ui";
 import type { UpdatePlaylistRequest } from "@/entities/playlist";
-import { CoverEditor, type CoverDraft } from "@/shared/ui/cover-editor";
+import { useLocalPlaylist, useUpdateLocalPlaylist } from "../../hooks";
 
 type EditableField = "title" | "description";
 
@@ -24,7 +26,7 @@ export const EdtiPlaylistModal = ({ playlistId, onClose }: ModalComponentProps<"
 
     const { mutate: updateLocalPlaylist } = useUpdateLocalPlaylist();
 
-    const [coverDraft, setCoverDraft] = useState<CoverDraft>(undefined);
+    const cover = useImageDraft(toSrc(playlist?.coverPath));
 
     const [draft, setDraft] = useState<UpdatePlaylistRequest>({
         title: undefined,
@@ -55,7 +57,7 @@ export const EdtiPlaylistModal = ({ playlistId, onClose }: ModalComponentProps<"
                 update: {
                     title: draft.title || undefined,
                     description: draft.description || null,
-                    newCoverPath: coverDraft,
+                    newCoverPath: cover.draft,
                 },
             },
             {
@@ -82,14 +84,7 @@ export const EdtiPlaylistModal = ({ playlistId, onClose }: ModalComponentProps<"
                 <SpinnerLoader isLoading />
             ) : (
                 <Flex as="form" gap="lg">
-                    <CoverEditor
-                        imageSrc={playlist.coverPath}
-                        value={coverDraft}
-                        onSelect={setCoverDraft}
-                        onClear={() => setCoverDraft(null)}
-                        onRestore={() => setCoverDraft(undefined)}
-                        alt={draft.title}
-                    />
+                    <CoverEditor image={cover} alt={playlist.title} seed={playlist.title} />
 
                     <Flex direction="column" gap="md" fullWidth>
                         {fields.map((field) => (

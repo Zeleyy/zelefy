@@ -12,6 +12,11 @@
         "update": "Update",
         "import": "Import",
         "close": "Close",
+        "subscribe": "Subscribe",
+        "subscribed": "Subscribed",
+        "copied": "Copied",
+        "copy_link": "Copy link",
+        "edit": "Edit",
         "in_development": "Coming soon"
     },
     "feature": {
@@ -128,6 +133,50 @@
                     "label": "Server URL",
                     "placeholder": "e.g. api.example.com",
                     "error": "Enter a valid URL"
+                }
+            }
+        },
+        "edit_profile": {
+            "title": "Edit profile",
+            "avatar": {
+                "action": "Update avatar",
+                "clear": "Clear avatar",
+                "restore": "Restore avatar",
+                "delete": "Delete avatar"
+            },
+            "banner": {
+                "not_selected": "Banner not selected",
+                "action": "Update avatar",
+                "clear": "Clear avatar",
+                "restore": "Restore avatar",
+                "delete": "Delete avatar"
+            },
+            "field": {
+                "display_name": {
+                    "label": "Display name",
+                    "placeholder": "How others will see you"
+                },
+                "permalink": {
+                    "label": "Profile URL",
+                    "placeholder": "your-unique-address"
+                },
+                "bio": {
+                    "label": "Bio",
+                    "placeholder": "Tell the world a little bit about yourself"
+                },
+                "location": {
+                    "label": "Location",
+                    "placeholder": "City, country"
+                }
+            },
+            "links": {
+                "title": "Your links",
+                "link": {
+                    "url": "URL",
+                    "title": "Short title"
+                },
+                "action": {
+                    "add": "Add link"
                 }
             }
         }
@@ -323,6 +372,13 @@
         }
     },
     "track": {},
+    "profile": {
+        "stat": {
+            "followers": "Followers",
+            "following": "Following",
+            "tracks": "Tracks"
+        }
+    },
     "not_found": {
         "title": "Page not found",
         "to_home": "Go home"

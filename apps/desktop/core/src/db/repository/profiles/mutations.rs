@@ -1,66 +1,141 @@
-use rusqlite::{Connection, params};
-use zelefy_common::profiles::ProfileDetails;
+use rusqlite::{Connection, params, params_from_iter, types::Value};
 
-use crate::models::utils::TimestampMs;
+use crate::{
+    db::utils::push_opt_nullable,
+    models::profiles::{NewProfile, NewSocialLink, UpdateProfile, UpdateSocialLink},
+};
 
-pub fn upsert(conn: &Connection, profile: &ProfileDetails) -> rusqlite::Result<()> {
-    let profile_id: i64 = conn.query_row(
+pub fn create(conn: &Connection, new: &NewProfile) -> rusqlite::Result<i64> {
+    conn.query_one(
         r#"
             INSERT INTO profiles (
-                user_id, display_name, permalink,
-                avatar_path, banner_path, bio, location, is_verified, 
-                created_at, 
-                followers_count, following_count, tracks_count
-            ) VALUES (
-                ?1, ?2, ?3,
-                ?4, ?5, ?6, ?7, ?8,
-                ?9,
-                ?10, ?11, ?12, 
-            ) ON CONFLICT (user_id) DO UPDATE SET
-                display_name = excluded.display_name
-                , permalink = excluded.permalink
-                , avatar_path = excluded.avatar_path
-                , banner_path = excluded.banner_path
-                , bio = excluded.bio
-                , location = excluded.location
-                , is_verified = excluded.is_verified
-                , last_accessed_at = excluded.last_accessed_at
-                , followers_count = excluded.followers_count
-                , following_count = excluded.following_count
-                , tracks_count = excluded.tracks_count
+                display_name
+                , permalink
+                , avatar_file_id
+                , banner_file_id
+                , bio
+                , location
+            ) VALUES (?1, ?2, ?3, ?4, ?5, ?6)
             RETURNING profile_id
         "#,
         params![
-            profile.user_id,
-            profile.display_name,
-            profile.permalink,
-            profile.avatar_url,
-            profile.banner_url,
-            profile.bio,
-            profile.location,
-            profile.is_verified,
-            TimestampMs::from(profile.created_at),
-            profile.followers_count,
-            profile.following_count,
-            profile.tracks_count
+            new.display_name,
+            new.permalink,
+            new.avatar_file_id,
+            new.banner_file_id,
+            new.bio,
+            new.location
         ],
         |row| row.get(0),
-    )?;
+    )
+}
 
-    conn.execute(
-        "DELETE FROM profile_social_links WHERE profile_id = ?1",
-        params![profile_id],
-    )?;
+pub fn create_default(conn: &Connection) -> rusqlite::Result<i64> {
+    conn.query_one(
+        r#"
+            INSERT INTO profiles (profile_id, display_name, permalink)
+            VALUES (0, "Local User", "local")
+            ON CONFLICT (profile_id) DO NOTHING
+            RETURNING profile_id
+        "#,
+        [],
+        |row| row.get(0),
+    )
+}
 
-    for link in &profile.social_links {
-        conn.execute(
-            r#"
-                INSERT INTO profile_social_links (profile_id, platform, url)
-                VALUES (?1, ?2, ?3)
-            "#,
-            params![profile_id, link.platform, link.url],
-        )?;
+pub fn update(
+    conn: &Connection,
+    profile_id: i64,
+    update: &UpdateProfile,
+) -> rusqlite::Result<bool> {
+    let mut set_parts: Vec<String> = Vec::new();
+    let mut values: Vec<Value> = Vec::new();
+
+    if let Some(v) = &update.display_name {
+        set_parts.push("display_name = ?".to_string());
+        values.push(Value::Text(v.clone()));
+    }
+    if let Some(v) = &update.permalink {
+        set_parts.push("permalink = ?".to_string());
+        values.push(Value::Text(v.clone()));
+    }
+    push_opt_nullable(
+        &mut set_parts,
+        &mut values,
+        "avatar_file_id",
+        update.avatar_file_id,
+    );
+    push_opt_nullable(
+        &mut set_parts,
+        &mut values,
+        "banner_file_id",
+        update.banner_file_id,
+    );
+    push_opt_nullable(&mut set_parts, &mut values, "bio", update.bio.clone());
+    push_opt_nullable(
+        &mut set_parts,
+        &mut values,
+        "location",
+        update.location.clone(),
+    );
+
+    if set_parts.is_empty() {
+        return conn.query_one(
+            "SELECT EXISTS (SELECT 1 FROM profiles WHERE profile_id = ?1)",
+            params![profile_id],
+            |r| r.get(0),
+        );
     }
 
+    let sql = format!(
+        "UPDATE profiles SET {} WHERE profile_id = ?",
+        set_parts.join(", ")
+    );
+    values.push(Value::Integer(profile_id));
+
+    Ok(conn.prepare(&sql)?.execute(params_from_iter(values))? > 0)
+}
+
+pub fn create_link(
+    conn: &Connection,
+    profile_id: i64,
+    new: &NewSocialLink,
+) -> rusqlite::Result<()> {
+    conn.prepare_cached(
+        r#"
+            INSERT INTO profile_social_links (profile_id, platform, url, position)
+            VALUES (
+                ?1, ?2, ?3,
+                (SELECT COALESCE(MAX(position), -1) + 1
+                FROM profile_social_links WHERE profile_id = ?1)
+            )
+            ON CONFLICT (profile_id, platform) DO UPDATE SET url = excluded.url
+        "#,
+    )?
+    .execute(params![profile_id, new.platform, new.url])?;
     Ok(())
+}
+
+pub fn update_link(
+    conn: &Connection,
+    profile_id: i64,
+    update: &UpdateSocialLink,
+) -> rusqlite::Result<bool> {
+    let changed = conn
+        .prepare_cached(
+            "UPDATE profile_social_links SET url = ?3
+             WHERE profile_id = ?1 AND platform = ?2",
+        )?
+        .execute(params![profile_id, update.platform, update.url])?;
+    Ok(changed > 0)
+}
+
+pub fn delete_link(conn: &Connection, profile_id: i64, platform: &str) -> rusqlite::Result<bool> {
+    let changed = conn
+        .prepare_cached(
+            "DELETE FROM profile_social_links
+             WHERE profile_id = ?1 AND platform = ?2",
+        )?
+        .execute(params![profile_id, platform])?;
+    Ok(changed > 0)
 }

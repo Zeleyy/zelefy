@@ -2,10 +2,11 @@ import styles from "./Sidebar.module.scss";
 import { useTranslation } from "react-i18next";
 import { NavLink } from "react-router";
 import clsx from "clsx";
-import { Avatar, Button, Flex, Icon } from "@zelefy/ui";
+import { Button, Flex, Icon } from "@zelefy/ui";
 import { DEFAULT_LANGUAGE, Language, LANGUAGE_LABELS } from "@/shared/config";
 import { useSettingsStore } from "@/shared/lib/stores";
 import { navItems } from "../config";
+import { ProfileButton } from "./ProfileButton";
 
 export const Sidebar = () => {
     const { t } = useTranslation();
@@ -45,7 +46,7 @@ export const Sidebar = () => {
                         aria-label={t(item.label)}
                     >
                         <Icon name={item.icon} width={22} height={22} />
-                        <span>{t(item.label)}</span>
+                        <span className={styles.label}>{t(item.label)}</span>
                     </Button>
                 ))}
             </Flex>
@@ -64,7 +65,7 @@ export const Sidebar = () => {
                         width={22}
                         height={22}
                     />
-                    <span>{t("sidebar.collapse")}</span>
+                    <span className={styles.label}>{t("sidebar.collapse")}</span>
                 </Button>
 
                 <Button
@@ -76,7 +77,7 @@ export const Sidebar = () => {
                     aria-label={currentLanguage}
                 >
                     <Icon name="common-globe" width={22} height={22} />
-                    <span>{currentLanguage}</span>
+                    <span className={styles.label}>{currentLanguage}</span>
                 </Button>
 
                 <Button
@@ -89,25 +90,14 @@ export const Sidebar = () => {
                     aria-label={t("sidebar.settings")}
                 >
                     <Icon name="common-settings" width={22} height={22} />
-                    <span>{t("sidebar.settings")}</span>
+                    <span className={styles.label}>{t("sidebar.settings")}</span>
                 </Button>
 
-                <Button
-                    as={NavLink}
-                    to="/profile"
-                    variant="ghost"
-                    size="small"
+                <ProfileButton
+                    isMinified={isMinified}
                     className={getNavClass}
-                    title={isMinified ? "Zelefy" : undefined}
-                    aria-label={"Zelefy"}
-                >
-                    <Avatar
-                        src="https://avatars.githubusercontent.com/u/192537945?s=400&u=193d7630edda49abaa85c6014c8018b0f0963ae7&v=4"
-                        size="xs"
-                        name="Zelefy"
-                    />
-                    <span>Zelefy</span>
-                </Button>
+                    labelClassName={styles.label}
+                />
             </Flex>
         </Flex>
     );

@@ -1,5 +1,5 @@
 import { redirect, type RouteObject } from "react-router";
-import type { TrackId } from "@zelefy/types";
+import type { ProfileId, TrackId } from "@zelefy/types";
 import type { PlaylistId } from "@/entities/playlist";
 import { HomePage } from "@/pages/home";
 import { NotFoundPage } from "@/pages/not-found";
@@ -8,6 +8,7 @@ import { HydrateFallback } from "./hydrate-fallback";
 import { SearchTracks } from "@/pages/search/ui/search-tracks";
 import { SearchPlaylists } from "@/pages/search/ui/search-playlists";
 import { SearchUsers } from "@/pages/search/ui/search-users";
+import { useSearchTabStore } from "@/shared/lib/stores";
 
 export const routes: RouteObject[] = [
     {
@@ -28,7 +29,10 @@ export const routes: RouteObject[] = [
                 children: [
                     {
                         index: true,
-                        loader: () => redirect("tracks"),
+                        loader: () => {
+                            const lastTab = useSearchTabStore.getState().lastTab;
+                            return redirect(lastTab);
+                        },
                     },
                     { path: "tracks", element: <SearchTracks /> },
                     { path: "playlists", element: <SearchPlaylists /> },
@@ -98,7 +102,17 @@ export const routes: RouteObject[] = [
                 ],
             },
             {
-                path: "profile",
+                path: "profile/:profileId",
+                loader: ({ params }) => {
+                    const raw = params.profileId;
+                    if (!raw) throw new Response("Missing profile id", { status: 400 });
+
+                    const asNumber = Number(raw);
+                    const profileId: ProfileId =
+                        Number.isFinite(asNumber) && String(asNumber) === raw ? asNumber : raw;
+
+                    return { profileId };
+                },
                 lazy: async () => {
                     const { ProfilePage } = await import("@/pages/profile");
                     return { Component: ProfilePage };

@@ -1,5 +1,6 @@
 import styles from "./TrackHero.module.scss";
 import type { CSSProperties } from "react";
+import clsx from "clsx";
 import type { PlayerTrack } from "@zelefy/types";
 import { Cover, WaveformBar } from "../../media";
 import { Button, Flex, Icon } from "../../primitives";
@@ -45,7 +46,7 @@ export const TrackHero = ({
             as="section"
             align="stretch"
             gap="xl"
-            className={`${styles.track} ${className ?? ""}`}
+            className={clsx(styles.track, className)}
             style={{ "--cover-url": `url(${track?.coverSrc})` } as CSSProperties}
         >
             <Flex

@@ -1,0 +1,41 @@
+.banner {
+    position: relative;
+    background-color: var(--bg-surface);
+    min-height: 180px;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+
+    &:hover {
+        .banner__actions {
+            opacity: 1;
+        }
+    }
+
+    &__image {
+        position: absolute;
+        inset: 0;
+    }
+
+    &__actions {
+        position: absolute;
+        opacity: 0;
+        right: var(--spacing-sm);
+        top: var(--spacing-sm);
+        transition: opacity var(--transition-normal);
+    }
+}
+
+.links {
+    &__title {
+        font-size: var(--font-size-lg);
+    }
+}
+
+.row {
+    &__icon {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+}

@@ -1,5 +1,5 @@
 import styles from "./Modal.module.scss";
-import { useEffect, useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import clsx from "clsx";
 
@@ -13,36 +13,20 @@ export interface ModalProps {
     className?: string;
 }
 
-export const Modal = ({
-    open,
-    onOpenChange,
-    title,
-    children,
-    actions,
-    containerId = "modal-root",
-    className,
-}: ModalProps) => {
-    const [container, setContainer] = useState<HTMLElement | null>(null);
+export const Modal = ({ open, onOpenChange, title, children, actions, className }: ModalProps) => (
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+        <Dialog.Portal container={document.getElementById("modal-root")}>
+            <Dialog.Backdrop className={styles.backdrop} />
 
-    useEffect(() => {
-        setContainer(document.getElementById(containerId));
-    }, [containerId]);
+            <div className={styles.scroll} data-scrollbar>
+                <Dialog.Popup className={clsx(styles.popup, className)}>
+                    {title && <Dialog.Title className={styles.title}>{title}</Dialog.Title>}
 
-    return (
-        <Dialog.Root open={open} onOpenChange={onOpenChange}>
-            <Dialog.Portal container={container ?? undefined}>
-                <Dialog.Backdrop className={styles.backdrop} />
+                    {children}
 
-                <div className={styles.scroll} data-scrollbar>
-                    <Dialog.Popup className={clsx(styles.popup, className)}>
-                        {title && <Dialog.Title className={styles.title}>{title}</Dialog.Title>}
-
-                        {children}
-
-                        {actions}
-                    </Dialog.Popup>
-                </div>
-            </Dialog.Portal>
-        </Dialog.Root>
-    );
-};
+                    {actions}
+                </Dialog.Popup>
+            </div>
+        </Dialog.Portal>
+    </Dialog.Root>
+);

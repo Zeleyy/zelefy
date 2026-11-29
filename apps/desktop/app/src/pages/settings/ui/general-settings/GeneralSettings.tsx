@@ -31,14 +31,6 @@ export const GeneralSettings = () => {
         installUpdate,
     } = useUpdate();
 
-    // const handleOpen = async (url: string) => {
-    //     try {
-    //         await openUrl(url);
-    //     } catch (error) {
-    //         toast.error(`Не удалось открыть ссылку: ${url}`);
-    //     }
-    // };
-
     const links = useMemo(
         () => [
             {
@@ -135,7 +127,7 @@ export const GeneralSettings = () => {
                         >
                             <Flex gap="sm" align="center">
                                 <div className={styles.link__icon}>
-                                    <Icon name="common-link" size={20} />
+                                    <Icon name="common-external-link" size={20} />
                                 </div>
 
                                 <Flex direction="column" gap="xs" className={styles.link__meta}>
@@ -144,7 +136,7 @@ export const GeneralSettings = () => {
                                 </Flex>
                             </Flex>
 
-                            <Icon name="common-link" size={18} />
+                            <Icon name="common-external-link" size={18} />
                         </Flex>
                     ))}
                 </div>

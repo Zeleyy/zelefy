@@ -12,6 +12,7 @@ export type IconName =
     | "common-download"
     | "common-ellipsis"
     | "common-expand"
+    | "common-external-link"
     | "common-globe"
     | "common-headphones"
     | "common-home"
