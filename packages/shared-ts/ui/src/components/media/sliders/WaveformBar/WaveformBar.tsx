@@ -8,7 +8,7 @@ import { WaveformPaths } from "./WaveformPaths";
 import { buildPaths, downsample } from "./waveform";
 
 export interface WaveformBarProps {
-    data?: Uint8Array;
+    data?: Uint16Array;
     duration?: number;
     time?: number;
     height?: number;
@@ -37,7 +37,7 @@ export const WaveformBar = ({
     const step = barWidth + gap;
     const bars = Math.max(0, Math.floor((width + gap) / step));
 
-    const waveform = data ?? new Uint8Array();
+    const waveform = data ?? new Uint16Array();
 
     const peaks = useMemo(() => {
         if (bars === 0) return [];

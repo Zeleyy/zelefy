@@ -235,3 +235,71 @@ pub fn decode_waveform_from_bytes(
 ) -> Result<Waveform, AudioError> {
     decode_waveform(BytesMediaSource::new(bytes), opts)
 }
+
+pub struct PcmChunk<'a> {
+    pub samples: &'a [f32],
+    pub channels: u16,
+    pub sample_rate: u32,
+}
+
+pub fn decode_pcm<S, F>(stream: S, mut on_chunk: F) -> Result<(), AudioError>
+where
+    S: Read + Seek + MediaSource + Send + 'static,
+    F: FnMut(PcmChunk) -> Result<(), AudioError>,
+{
+    let mss = MediaSourceStream::new(Box::new(stream), Default::default());
+    let mut format = get_probe().probe(
+        &Hint::new(),
+        mss,
+        FormatOptions::default(),
+        MetadataOptions::default(),
+    )?;
+
+    let track = format
+        .tracks()
+        .iter()
+        .find(|t| t.codec_params.is_some())
+        .ok_or(AudioError::NoAudioTrack)?;
+    let track_id = track.id;
+    let audio_params = match track.codec_params.as_ref() {
+        Some(CodecParameters::Audio(p)) => p,
+        _ => return Err(AudioError::NoAudioTrack),
+    };
+    let sample_rate = audio_params.sample_rate.unwrap_or(44100);
+    let mut decoder =
+        get_codecs().make_audio_decoder(audio_params, &AudioDecoderOptions::default())?;
+
+    let mut buf: Vec<f32> = Vec::new();
+
+    loop {
+        let packet = match format.next_packet() {
+            Ok(Some(p)) => p,
+            Ok(None) => break,
+            Err(SymphoniaError::IoError(e)) if e.kind() == std::io::ErrorKind::UnexpectedEof => {
+                break;
+            }
+            Err(err) => return Err(err.into()),
+        };
+        if packet.track_id != track_id {
+            continue;
+        }
+        match decoder.decode(&packet) {
+            Ok(decoded) => {
+                let channels = decoded.spec().channels().count() as u16;
+                buf.clear();
+                decoded.copy_to_vec_interleaved::<f32>(&mut buf);
+                if channels == 0 || buf.is_empty() {
+                    continue;
+                }
+                on_chunk(PcmChunk {
+                    samples: &buf,
+                    channels,
+                    sample_rate,
+                })?;
+            }
+            Err(SymphoniaError::DecodeError(_)) => continue,
+            Err(err) => return Err(err.into()),
+        }
+    }
+    Ok(())
+}

@@ -7,7 +7,7 @@ export const useWaveform = (url?: string | null) => {
             if (!url) throw new Error("Url is required");
             const res = await fetch(url, { signal });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            return new Uint8Array(await res.arrayBuffer());
+            return new Uint16Array(await res.arrayBuffer());
         },
         enabled: Boolean(url),
         staleTime: Infinity,

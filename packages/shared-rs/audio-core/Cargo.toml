@@ -5,17 +5,12 @@ edition = "2024"
 
 [dependencies]
 bytemuck = "1.25.2"
-symphonia = { version = "0.6.1", default-features = false, features = [
-    "mp3",
-    "flac",
-    "wav",
-    "ogg",
-    "vorbis",
-    "pcm",
-] }
+symphonia = { version = "0.6.1", default-features = false, features = ["mp3", "flac", "wav", "ogg", "vorbis", "pcm", "aac", "isomp4"] }
 thiserror = { workspace = true }
 bytes = { workspace = true }
 lofty = "0.25.5"
+rusty_aac = "2.3.0"
+muxide = "0.5.0"
 
 [features]
 default = []

@@ -20,7 +20,12 @@ export const PlaylistRow = memo(({ playlist, trackId, onAddClick }: PlaylistRowP
 
     return (
         <Flex align="center" gap="sm">
-            <Cover alt={track?.title ?? ""} src={track?.coverSrc ?? undefined} size="sm" />
+            <Cover
+                alt={track?.title ?? ""}
+                seed={track?.title}
+                src={track?.coverSrc ?? undefined}
+                size="sm"
+            />
 
             <div style={{ flex: 1 }}>
                 <h4>{playlist.title}</h4>

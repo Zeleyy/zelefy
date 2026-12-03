@@ -1,3 +1,5 @@
+use std::path::PathBuf;
+
 use desktop_core::{
     db::{repository, DbState},
     models::{
@@ -29,6 +31,23 @@ pub async fn import_tracks(
         });
         jobs.wake();
         res
+    })
+    .await
+    .map_err(|e| e.to_string())?
+    .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn export_local_track(
+    app: AppHandle,
+    track_id: i64,
+    output_dir: PathBuf,
+) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let db = app.state::<DbState>();
+        let mut conn = db.lock();
+        services::tracks::export_local_track(&mut conn, track_id, output_dir)
+            .map_err(|e| e.to_string())
     })
     .await
     .map_err(|e| e.to_string())?

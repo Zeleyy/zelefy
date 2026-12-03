@@ -22,6 +22,7 @@ rusqlite_migration = { version = "2.9.0", features = ["from-directory"] }
 thiserror = "2.0.21"
 dunce = "1.0.5"
 rodio = "0.23.0"
+sanitize-filename = "0.6.0"
 
 zelefy_common = { workspace = true }
 audio-core = { workspace = true }

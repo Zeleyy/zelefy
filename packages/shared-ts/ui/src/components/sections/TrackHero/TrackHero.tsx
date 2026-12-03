@@ -9,8 +9,9 @@ import { useSeekProgress } from "../../../utils";
 export interface TrackHeroProps {
     track?: PlayerTrack | null;
     isPlaying?: boolean;
+    isSaving?: boolean;
     currentTime?: number;
-    waveformData?: Uint8Array;
+    waveformData?: Uint16Array;
     onTogglePlay?: () => void;
     onSeek?: (time: number) => void;
     onTimeChange?: (time: number) => void;
@@ -25,6 +26,7 @@ export interface TrackHeroProps {
 export const TrackHero = ({
     track,
     isPlaying = false,
+    isSaving = false,
     currentTime = 1,
     waveformData,
     onTogglePlay,
@@ -102,8 +104,14 @@ export const TrackHero = ({
                         <span>{track?.likesCount ?? 0}</span>
                     </Button>
 
-                    <Button variant="outline" radius="full" square onClick={onSaveClick}>
-                        <Icon name="action-save" size={20} />
+                    <Button
+                        variant="outline"
+                        radius="full"
+                        disabled={isSaving}
+                        square
+                        onClick={onSaveClick}
+                    >
+                        <Icon name={isSaving ? "action-refresh" : "action-save"} size={20} />
                     </Button>
 
                     <Button variant="outline" radius="full" square onClick={onAddToPlaylistClick}>
@@ -118,6 +126,7 @@ export const TrackHero = ({
 
             <Cover
                 src={track?.coverSrc ?? undefined}
+                seed={track?.title}
                 alt={track?.title ?? "No track selected"}
                 size="xl"
                 className={styles.track__cover}

@@ -10,4 +10,13 @@ pub enum AudioError {
     UnsupportedBuffer,
     #[error("Не удалось прочитать метаданные")]
     Metadata,
+
+    #[error("Ошибка ввода-вывода: {0}")]
+    Io(#[from] std::io::Error),
+    #[error("Неподдерживаемое число каналов: {0}")]
+    UnsupportedChannels(usize),
+    #[error("Ошибка кодирования AAC: {0}")]
+    Encode(String),
+    #[error("Ошибка записи MP4: {0}")]
+    Mux(String),
 }

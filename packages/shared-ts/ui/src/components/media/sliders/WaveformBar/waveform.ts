@@ -9,7 +9,7 @@ export interface PathParams {
 
 const toPx = (p: number, max: number) => (p === 0 ? 0 : Math.max(1, Math.round(p * max)));
 
-export const downsample = (data: Uint8Array, bars: number): number[] => {
+export const downsample = (data: Uint16Array, bars: number): number[] => {
     if (bars <= 0) return [];
     if (data.length === 0) return new Array(bars).fill(0);
 
@@ -28,7 +28,7 @@ export const downsample = (data: Uint8Array, bars: number): number[] => {
     return out;
 };
 
-export const computePeaks = (data: Uint8Array, bars: number): number[] => {
+export const computePeaks = (data: Uint16Array, bars: number): number[] => {
     const sampled = downsample(data, bars);
     let max = 0;
     for (const v of sampled) if (v > max) max = v;

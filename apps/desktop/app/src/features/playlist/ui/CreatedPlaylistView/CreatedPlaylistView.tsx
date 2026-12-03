@@ -13,7 +13,12 @@ export const CreatedPlaylistView = ({ playlist }: { playlist: PlaylistWithFirstT
 
     return (
         <Flex align="center" gap="sm">
-            <Cover alt={track?.title ?? ""} src={track?.coverSrc ?? undefined} size="sm" />
+            <Cover
+                alt={track?.title ?? ""}
+                seed={track?.title}
+                src={track?.coverSrc ?? undefined}
+                size="sm"
+            />
             <h4 style={{ flex: 1 }}>{playlist.title}</h4>
             <Button
                 onClick={() => {

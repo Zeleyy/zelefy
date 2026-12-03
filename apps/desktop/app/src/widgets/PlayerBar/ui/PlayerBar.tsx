@@ -33,6 +33,7 @@ export const PlayerBar = () => {
                                         <Cover
                                             src={displayTrack?.coverSrc ?? undefined}
                                             alt={displayTrack?.title ?? "No track selected"}
+                                            seed={track?.title}
                                             size="sm"
                                         />
                                         <div className={styles.meta}>

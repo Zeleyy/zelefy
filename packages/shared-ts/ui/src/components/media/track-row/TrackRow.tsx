@@ -81,7 +81,12 @@ export const TrackRow = memo(
                 {track ? (
                     <>
                         <div className={styles.row__track}>
-                            <Cover alt={track.title} src={track.coverSrc ?? undefined} size="xs" />
+                            <Cover
+                                alt={track.title}
+                                seed={track.title}
+                                src={track.coverSrc ?? undefined}
+                                size="xs"
+                            />
                             <span
                                 className={clsx(styles.row__title, {
                                     [styles["row__title--clickable"]]: Boolean(onTitleClick),

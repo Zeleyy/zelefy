@@ -61,7 +61,12 @@ export const QueueRow = ({
             {track ? (
                 <>
                     <div className={styles.queue__track}>
-                        <Cover alt={track.title} src={track.coverSrc ?? undefined} size="xs" />
+                        <Cover
+                            alt={track.title}
+                            seed={track.title}
+                            src={track.coverSrc ?? undefined}
+                            size="xs"
+                        />
                         <div className={styles.queue__info}>
                             <span className={styles.queue__title}>{track.title}</span>
                             <span className={styles.queue__artist}>{track.metadataArtist}</span>
