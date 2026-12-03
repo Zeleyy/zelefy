@@ -45,8 +45,8 @@ const fields: {
 export const EditProfileForm = ({ id, profile, links, onSubmit }: EditProfileFormProps) => {
     const { t } = useTranslation();
 
-    const avatar = useImageDraft(profile.avatarSrc);
-    const banner = useImageDraft(profile.bannerSrc);
+    const avatar = useImageDraft(profile.avatarSrc, "avatar");
+    const banner = useImageDraft(profile.bannerSrc, "banner");
     const [values, setValues] = useState({
         displayName: profile.displayName,
         permalink: profile.permalink,
@@ -74,110 +74,123 @@ export const EditProfileForm = ({ id, profile, links, onSubmit }: EditProfileFor
             );
 
     return (
-        <Flex as="form" id={id} direction="column" gap="lg" onSubmit={handleSubmit}>
-            <Flex gap="lg" align="flex-start">
-                <AvatarEditor image={avatar} name={profile.displayName} seed={profile.permalink} />
+        <>
+            <Flex as="form" id={id} direction="column" gap="lg" onSubmit={handleSubmit}>
+                <Flex gap="lg" align="flex-start">
+                    <AvatarEditor
+                        image={avatar}
+                        name={profile.displayName}
+                        seed={profile.permalink}
+                    />
 
-                <Flex direction="column" gap="md" fullWidth>
-                    {fields.map((field) => (
-                        <InputLabel
-                            key={field.name}
-                            label={t(`modal.edit_profile.field.${field.i18nKey}.label`)}
-                            placeholder={t(`modal.edit_profile.field.${field.i18nKey}.placeholder`)}
-                            value={values[field.name]}
-                            onChange={handleChange(field.name)}
-                            required={field.required}
-                        />
-                    ))}
-                </Flex>
-            </Flex>
-
-            <div className={styles.banner}>
-                <Image
-                    src={banner.previewSrc ?? undefined}
-                    alt={profile.displayName}
-                    className={styles.banner__image}
-                    fallbackNode={<div>{t("modal.edit_profile.banner.not_selected")}</div>}
-                />
-
-                <Flex
-                    direction="column"
-                    gap="xs"
-                    align="flex-end"
-                    className={styles.banner__actions}
-                >
-                    <Button
-                        variant="accent"
-                        size="small"
-                        type="button"
-                        onClick={() => void banner.select()}
-                    >
-                        {t("modal.edit_profile.banner.action")}
-                    </Button>
-                    <Button
-                        variant="accent"
-                        size="small"
-                        type="button"
-                        disabled={!banner.canToggle}
-                        onClick={banner.toggle}
-                    >
-                        {t("modal.edit_profile.banner." + banner.action)}
-                    </Button>
-                </Flex>
-            </div>
-
-            <Flex direction="column" gap="md">
-                <h3 className={styles.links__title}>{t("modal.edit_profile.links.title")}</h3>
-
-                {displayLinks.length > 0 && (
-                    <Flex direction="column" gap="sm">
-                        {displayLinks.map((link) => (
-                            <Flex key={link.key} gap="xs">
-                                <div className={styles.row__icon}>
-                                    <Icon name="common-link" size={14} />
-                                </div>
-                                <Input
-                                    placeholder={t("modal.edit_profile.links.link.title")}
-                                    value={link.platform}
-                                    onChange={handleLinkChange(link.key, "platform")}
-                                />
-                                <Input
-                                    placeholder={t("modal.edit_profile.links.link.url")}
-                                    value={link.url}
-                                    onChange={handleLinkChange(link.key, "url")}
-                                />
-                                <Button
-                                    variant="secondary"
-                                    type="button"
-                                    onClick={() =>
-                                        setDisplayLinks((prev) =>
-                                            prev.filter((l) => l.key !== link.key),
-                                        )
-                                    }
-                                >
-                                    <Icon name="action-delete" size={14} />
-                                </Button>
-                            </Flex>
+                    <Flex direction="column" gap="md" fullWidth>
+                        {fields.map((field) => (
+                            <InputLabel
+                                key={field.name}
+                                label={t(`modal.edit_profile.field.${field.i18nKey}.label`)}
+                                placeholder={t(
+                                    `modal.edit_profile.field.${field.i18nKey}.placeholder`,
+                                )}
+                                value={values[field.name]}
+                                onChange={handleChange(field.name)}
+                                required={field.required}
+                            />
                         ))}
                     </Flex>
-                )}
+                </Flex>
 
-                <Flex>
-                    <Button
-                        size="small"
-                        type="button"
-                        onClick={() => {
-                            setDisplayLinks((prev) => [
-                                ...prev,
-                                toDraft({ profileId: profile.profileId, platform: "", url: "" }),
-                            ]);
-                        }}
+                <div className={styles.banner}>
+                    <Image
+                        src={banner.previewSrc ?? undefined}
+                        crop={banner.cropView}
+                        alt={profile.displayName}
+                        className={styles.banner__image}
+                        fallbackNode={<div>{t("modal.edit_profile.banner.not_selected")}</div>}
+                    />
+
+                    <Flex
+                        direction="column"
+                        gap="xs"
+                        align="flex-end"
+                        className={styles.banner__actions}
                     >
-                        {t("modal.edit_profile.links.action.add")}
-                    </Button>
+                        <Button
+                            variant="accent"
+                            size="small"
+                            type="button"
+                            onClick={() => (banner.draft ? banner.edit : banner.select)()}
+                        >
+                            {t("modal.edit_profile.banner.action")}
+                        </Button>
+                        <Button
+                            variant="accent"
+                            size="small"
+                            type="button"
+                            disabled={!banner.canToggle}
+                            onClick={banner.toggle}
+                        >
+                            {t("modal.edit_profile.banner." + banner.action)}
+                        </Button>
+                    </Flex>
+                </div>
+
+                <Flex direction="column" gap="md">
+                    <h3 className={styles.links__title}>{t("modal.edit_profile.links.title")}</h3>
+
+                    {displayLinks.length > 0 && (
+                        <Flex direction="column" gap="sm">
+                            {displayLinks.map((link) => (
+                                <Flex key={link.key} gap="xs">
+                                    <div className={styles.row__icon}>
+                                        <Icon name="common-link" size={14} />
+                                    </div>
+                                    <Input
+                                        placeholder={t("modal.edit_profile.links.link.title")}
+                                        value={link.platform}
+                                        onChange={handleLinkChange(link.key, "platform")}
+                                    />
+                                    <Input
+                                        placeholder={t("modal.edit_profile.links.link.url")}
+                                        value={link.url}
+                                        onChange={handleLinkChange(link.key, "url")}
+                                    />
+                                    <Button
+                                        variant="secondary"
+                                        type="button"
+                                        onClick={() =>
+                                            setDisplayLinks((prev) =>
+                                                prev.filter((l) => l.key !== link.key),
+                                            )
+                                        }
+                                    >
+                                        <Icon name="action-delete" size={14} />
+                                    </Button>
+                                </Flex>
+                            ))}
+                        </Flex>
+                    )}
+
+                    <Flex>
+                        <Button
+                            size="small"
+                            type="button"
+                            onClick={() => {
+                                setDisplayLinks((prev) => [
+                                    ...prev,
+                                    toDraft({
+                                        profileId: profile.profileId,
+                                        platform: "",
+                                        url: "",
+                                    }),
+                                ]);
+                            }}
+                        >
+                            {t("modal.edit_profile.links.action.add")}
+                        </Button>
+                    </Flex>
                 </Flex>
             </Flex>
-        </Flex>
+        </>
     );
 };
 
@@ -191,14 +204,15 @@ const buildProfileUpdate = (
     const permalink = v.permalink.trim();
     const bio = v.bio.trim() || null;
     const location = v.location.trim() || null;
+    const toSelection = (d: ImageDraft) => (d ? { path: d.path, crop: d.crop } : d);
 
     return {
         displayName: displayName !== profile.displayName ? displayName : undefined,
         permalink: permalink !== profile.permalink ? permalink : undefined,
         bio: bio !== (profile.bio ?? null) ? bio : undefined,
         location: location !== (profile.location ?? null) ? location : undefined,
-        newAvatarPath: avatar,
-        newBannerPath: banner,
+        newAvatarPath: toSelection(avatar)?.path,
+        newBannerPath: toSelection(banner)?.path,
     };
 };
 

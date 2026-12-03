@@ -41,7 +41,7 @@ export const EditProfileModal = ({ profileId, onClose }: ModalComponentProps<"ed
             onOpenChange={(open) => !open && onClose()}
             actions={
                 <Flex justify="flex-end" gap="sm">
-                    <Button variant="secondary" onClick={() => onClose()}>
+                    <Button variant="secondary" onClick={onClose}>
                         {t("common.cancel")}
                     </Button>
                     <Button

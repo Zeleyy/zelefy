@@ -17,11 +17,12 @@ export const CoverEditor = ({
         <Flex direction="column" gap="md">
             <EditableCover
                 src={image.previewSrc ?? undefined}
+                crop={image.cropView}
                 alt={alt}
                 seed={seed}
                 size="xl"
                 action={t("modal.edit_track.cover.action")}
-                onEditClick={() => void image.select()}
+                onEditClick={() => (image.draft ? image.edit : image.select)()}
             />
 
             <Button

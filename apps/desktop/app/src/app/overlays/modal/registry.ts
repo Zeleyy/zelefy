@@ -10,4 +10,5 @@ export const modalRegistry: Registry = {
     importTracks: lazy(() => import("@/features/storage/ui/ImportTracksModal")),
     addServer: lazy(() => import("@/entities/server/ui/AddServerModal")),
     editProfile: lazy(() => import("@/features/profile/ui/edit-profile-modal")),
+    cropImage: lazy(() => import("@/shared/ui/image-crop")),
 };

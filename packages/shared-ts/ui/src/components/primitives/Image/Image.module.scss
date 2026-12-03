@@ -23,6 +23,12 @@
     &--hidden {
         opacity: 0;
     }
+
+    &--cropped {
+        position: absolute;
+        max-width: none;
+        height: auto;
+    }
 }
 
 .loader {

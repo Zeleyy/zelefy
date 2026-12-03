@@ -2,18 +2,20 @@ import styles from "./Slider.module.scss";
 import * as SliderPrimitive from "@radix-ui/react-slider";
 
 export interface SliderProps {
-    time?: number;
-    duration?: number;
+    value?: number;
+    min?: number;
+    max?: number;
     step?: number;
     disabled?: boolean;
-    onChange?: (time: number) => void;
-    onChangeEnd?: (time: number) => void;
+    onChange?: (value: number) => void;
+    onChangeEnd?: (value: number) => void;
     orientation?: "horizontal" | "vertical";
 }
 
 export const Slider = ({
-    time = 0,
-    duration = 100,
+    value = 0,
+    min = 0,
+    max = 100,
     step = 0.1,
     disabled = false,
     onChange,
@@ -23,8 +25,9 @@ export const Slider = ({
     return (
         <SliderPrimitive.Root
             className={styles.sliderRoot}
-            value={[time]}
-            max={duration || 100}
+            value={[value]}
+            min={min}
+            max={max || 100}
             step={step}
             disabled={disabled}
             onValueChange={([val]) => onChange?.(val)}

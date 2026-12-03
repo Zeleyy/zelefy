@@ -30,3 +30,13 @@
         transform 0.15s ease,
         visibility 0.15s;
 }
+
+.value {
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+
+    min-width: 4ch;
+    text-align: center;
+
+    font-variant-numeric: tabular-nums;
+}

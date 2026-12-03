@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import type { ProfileId, TrackId } from "@zelefy/types";
 import type { PlaylistId } from "@/entities/playlist";
+import type { ImageCropModalProps } from "@/shared/types";
 
 export interface ModalPropsMap {
     addToPlaylist: { trackId: TrackId };
@@ -9,6 +10,7 @@ export interface ModalPropsMap {
     importTracks: { paths: string[] };
     addServer: {};
     editProfile: { profileId: ProfileId };
+    cropImage: ImageCropModalProps;
 }
 
 export type ModalName = keyof ModalPropsMap;

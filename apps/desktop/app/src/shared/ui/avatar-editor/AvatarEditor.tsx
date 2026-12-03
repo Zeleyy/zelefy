@@ -12,16 +12,18 @@ export const AvatarEditor = ({
     seed: string;
 }) => {
     const { t } = useTranslation();
+
     return (
         <Flex direction="column" gap="md">
             <EditableAvatar
                 src={image.previewSrc ?? undefined}
+                crop={image.cropView}
                 alt={name}
                 seed={seed}
                 name={name}
                 size="xl"
                 action={t("modal.edit_profile.avatar.action")}
-                onEditClick={() => void image.select()}
+                onEditClick={() => (image.draft ? image.edit : image.select)()}
             />
             <Button
                 variant="secondary"

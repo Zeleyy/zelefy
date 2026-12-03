@@ -17,6 +17,7 @@
         "copied": "Copied",
         "copy_link": "Copy link",
         "edit": "Edit",
+        "apply": "Apply",
         "in_development": "Coming soon"
     },
     "feature": {
@@ -179,6 +180,9 @@
                     "add": "Add link"
                 }
             }
+        },
+        "image_crop": {
+            "title": "Image crop"
         }
     },
     "tasks": {

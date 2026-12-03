@@ -4,6 +4,7 @@
     min-height: 180px;
     border-radius: var(--radius-md);
     overflow: hidden;
+    aspect-ratio: 3/1;
 
     &:hover,
     &:focus-within {

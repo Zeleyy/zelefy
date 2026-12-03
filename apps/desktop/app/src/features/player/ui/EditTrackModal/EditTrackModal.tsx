@@ -30,7 +30,7 @@ export const EditTrackModal = ({ trackId, onClose }: ModalComponentProps<"editTr
 
     const { mutate: updateLocalTrack } = useUpdateLocalTrack();
 
-    const cover = useImageDraft(toSrc(track?.image?.fullPath));
+    const cover = useImageDraft(toSrc(track?.image?.fullPath), "cover");
 
     const [draft, setDraft] = useState({
         title: "",
@@ -73,7 +73,7 @@ export const EditTrackModal = ({ trackId, onClose }: ModalComponentProps<"editTr
                     bpm: draft.bpm ? Number(draft.bpm) : null,
                     keySignature: draft.keySignature || null,
                     description: draft.description || null,
-                    newCoverPath: cover.draft,
+                    newCoverPath: cover.draft?.path,
                 },
             },
             {

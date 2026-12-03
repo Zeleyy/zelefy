@@ -2,6 +2,11 @@ import styles from "./Image.module.scss";
 import { useEffect, useRef, useState, type ImgHTMLAttributes, type ReactNode } from "react";
 import clsx from "clsx";
 
+export interface ImageCropView {
+    rect: { x: number; y: number; width: number; height: number };
+    size: { width: number; height: number };
+}
+
 export interface ImageProps extends ImgHTMLAttributes<HTMLImageElement> {
     children?: ReactNode;
     fallbackSrc?: string;
@@ -10,6 +15,7 @@ export interface ImageProps extends ImgHTMLAttributes<HTMLImageElement> {
     cover?: boolean;
     aspectRatio?: string;
     loaderType?: "skeleton" | "spinner";
+    crop?: ImageCropView;
 }
 
 export const Image = ({
@@ -27,6 +33,7 @@ export const Image = ({
     onLoad,
     onError,
     children,
+    crop,
     ...rest
 }: ImageProps) => {
     const [hasError, setHasError] = useState(false);
@@ -57,6 +64,15 @@ export const Image = ({
         onError?.(e);
     };
 
+    const cropStyle =
+        crop && crop.rect.width > 0 && crop.rect.height > 0
+            ? {
+                  width: `${(crop.size.width / crop.rect.width) * 100}%`,
+                  left: `${(-crop.rect.x / crop.rect.width) * 100}%`,
+                  top: `${(-crop.rect.y / crop.rect.height) * 100}%`,
+              }
+            : undefined;
+
     const currentSrc = hasError ? fallbackSrc : src;
     const isFailed = (hasError || !src) && !fallbackSrc;
 
@@ -78,8 +94,10 @@ export const Image = ({
                     src={currentSrc}
                     alt={alt}
                     loading={loading}
+                    style={cropStyle}
                     className={clsx(styles.image, {
-                        [styles["image--cover"]]: cover,
+                        [styles["image--cover"]]: cover && !cropStyle,
+                        [styles["image--cropped"]]: cropStyle,
                         [styles["image--hidden"]]: isLoading,
                     })}
                     onLoad={handleLoad}

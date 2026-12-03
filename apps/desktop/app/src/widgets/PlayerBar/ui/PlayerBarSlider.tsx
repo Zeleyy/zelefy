@@ -24,8 +24,8 @@ export const PlayerBarSlider = ({ track }: PlayerBarSliderProps) => {
             </Flex>
 
             <Slider
-                time={displayTime}
-                duration={safeDuration / 1000}
+                value={displayTime}
+                max={safeDuration / 1000}
                 onChange={handleTimeChange}
                 onChangeEnd={handleSeekCommit}
             />

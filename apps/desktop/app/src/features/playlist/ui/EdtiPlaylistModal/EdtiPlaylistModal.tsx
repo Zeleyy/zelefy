@@ -26,7 +26,7 @@ export const EdtiPlaylistModal = ({ playlistId, onClose }: ModalComponentProps<"
 
     const { mutate: updateLocalPlaylist } = useUpdateLocalPlaylist();
 
-    const cover = useImageDraft(toSrc(playlist?.coverPath));
+    const cover = useImageDraft(toSrc(playlist?.coverPath), "cover");
 
     const [draft, setDraft] = useState<UpdatePlaylistRequest>({
         title: undefined,
@@ -57,7 +57,7 @@ export const EdtiPlaylistModal = ({ playlistId, onClose }: ModalComponentProps<"
                 update: {
                     title: draft.title || undefined,
                     description: draft.description || null,
-                    newCoverPath: cover.draft,
+                    newCoverPath: cover.draft?.path,
                 },
             },
             {
