@@ -1,8 +1,14 @@
 import { useLoaderData } from "react-router";
 import type { TrackId } from "@zelefy/types";
-import { PlayerTrackHero, useCurrentTrack, usePlayerStore, useTrack } from "@/features/player";
-import { useWaveform } from "@/features/waveform";
 import { useModalStore } from "@/shared/lib/stores";
+import { useWaveform } from "@/features/waveform";
+import {
+    PlayerTrackHero,
+    useCurrentTrack,
+    useExportLocalTrackWithDialog,
+    usePlayerStore,
+    useTrack,
+} from "@/features/player";
 import { useAddToQueue } from "@/features/queue";
 
 export const TrackPage = () => {
@@ -10,6 +16,7 @@ export const TrackPage = () => {
 
     const openModal = useModalStore((s) => s.openModal);
     const addToQueue = useAddToQueue();
+    const { handleExport, isPending, pendingTrackId } = useExportLocalTrackWithDialog();
 
     const { data: track } = useTrack(trackId);
     const { data: waveform } = useWaveform(track?.waveformSrc);
@@ -25,6 +32,7 @@ export const TrackPage = () => {
         <PlayerTrackHero
             track={track}
             isCurrentTrack={isCurrentTrack}
+            isSaving={isPending && pendingTrackId === trackId}
             waveformData={waveform}
             onTogglePlay={() => (isCurrentTrack ? togglePlay() : playTrack(trackId))}
             onSeek={(time) => {
@@ -42,6 +50,9 @@ export const TrackPage = () => {
             onAddToQueueClick={() => {
                 if (!track) return;
                 addToQueue(track);
+            }}
+            onSaveClick={() => {
+                void handleExport(typeof trackId === "number" ? trackId : undefined);
             }}
         />
     );

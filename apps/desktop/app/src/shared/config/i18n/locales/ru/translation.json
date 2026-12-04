@@ -18,6 +18,8 @@
         "copy_link": "Копировать ссылку",
         "edit": "Редактировать",
         "apply": "Подтвердить",
+        "download": "Скачать",
+        "downloaded": "Скачано",
         "in_development": "В разработке"
     },
     "feature": {

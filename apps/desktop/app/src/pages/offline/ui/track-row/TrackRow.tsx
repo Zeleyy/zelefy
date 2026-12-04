@@ -4,7 +4,12 @@ import clsx from "clsx";
 import type { TrackId } from "@zelefy/types";
 import { Button, Cover, Flex, formatBytes, formatTime, Icon } from "@zelefy/ui";
 import type { LocalTrackIdResponse } from "@/entities/track";
-import { selectCurrentTrackId, usePlayerStore, useTrack } from "@/features/player";
+import {
+    selectCurrentTrackId,
+    useExportLocalTrackWithDialog,
+    usePlayerStore,
+    useTrack,
+} from "@/features/player";
 
 interface TrackRowProps {
     index: number;
@@ -22,6 +27,8 @@ export const TrackRow = memo(
         const addToQueue = usePlayerStore((s) => s.addToQueue);
         const isPlaying = usePlayerStore((s) => selectCurrentTrackId(s) === trackId);
         const isLinked = localTrack.audio?.isLink;
+        const { handleExport, isPending, pendingTrackId } = useExportLocalTrackWithDialog();
+        const isSaving = isPending && trackId === pendingTrackId;
 
         return (
             <div
@@ -113,10 +120,14 @@ export const TrackRow = memo(
                             color: "var(--text-primary)",
                             colorHover: "var(--bg-primary)",
                         }}
+                        disabled={isSaving}
                         square
-                        onClick={(e) => e.stopPropagation()}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            void handleExport(trackId);
+                        }}
                     >
-                        <Icon name="action-save" size={13} />
+                        <Icon name={isSaving ? "action-refresh" : "action-save"} size={13} />
                     </Button>
 
                     <Button

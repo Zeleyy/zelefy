@@ -94,15 +94,17 @@ export const TrackHero = ({
                 />
 
                 <Flex gap="xs">
-                    <Button
-                        variant="outline"
-                        radius="full"
-                        className={styles.track__likeButton}
-                        onClick={onLikeClick}
-                    >
-                        <Icon name="player-heart" size={20} />
-                        <span>{track?.likesCount ?? 0}</span>
-                    </Button>
+                    {onLikeClick !== undefined && (
+                        <Button
+                            variant="outline"
+                            radius="full"
+                            className={styles.track__likeButton}
+                            onClick={onLikeClick}
+                        >
+                            <Icon name="player-heart" size={20} />
+                            <span>{track?.likesCount ?? 0}</span>
+                        </Button>
+                    )}
 
                     <Button
                         variant="outline"

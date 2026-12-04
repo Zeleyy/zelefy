@@ -25,6 +25,7 @@ import {
     PlayerTrackHero,
     selectCurrentPlaylistId,
     selectCurrentTrackId,
+    useExportLocalTrackWithDialog,
     usePlayerStore,
     useTrack,
 } from "@/features/player";
@@ -38,6 +39,7 @@ export const PlaylistPage = () => {
 
     const openModal = useModalStore((s) => s.openModal);
     const addToQueue = useAddToQueue();
+    const { handleExport, isPending, pendingTrackId } = useExportLocalTrackWithDialog();
 
     const { data: playlist } = useLocalPlaylist(localId ?? null);
     const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, isError, error } =
@@ -106,6 +108,7 @@ export const PlaylistPage = () => {
             <PlayerTrackHero
                 track={track}
                 isCurrentTrack={isCurrentPlaylist}
+                isSaving={isPending && track?.trackId === pendingTrackId}
                 waveformData={waveform}
                 onTogglePlay={() => void (isCurrentPlaylist ? togglePlay() : play())}
                 onAddToPlaylistClick={() => {
@@ -115,6 +118,9 @@ export const PlaylistPage = () => {
                 onAddToQueueClick={() => {
                     if (!track) return;
                     addToQueue(track);
+                }}
+                onSaveClick={() => {
+                    void handleExport(localId);
                 }}
             />
 

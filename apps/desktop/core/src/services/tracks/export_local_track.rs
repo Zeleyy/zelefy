@@ -1,6 +1,12 @@
-use std::path::{Path, PathBuf};
+use std::{
+    fs,
+    path::{Path, PathBuf},
+};
 
-use audio_core::encoder::{EncoderOptions, encode_m4a_file};
+use audio_core::{
+    encoder::{EncoderOptions, encode_m4a_file},
+    metadata::{CoverArt, WriteAudioMetadata, write_metadata},
+};
 use rusqlite::Connection;
 use sanitize_filename::{Options, sanitize_with_options};
 
@@ -21,21 +27,44 @@ pub fn export_local_track(
 
     if let Some(audio) = track_files.audio {
         let base_name = build_safe_filename(&track.title);
-
-        let mut dst_path = output_dir.join(base_name.clone());
-
+        let mut dst_path = output_dir.join(format!("{base_name}.m4a"));
         let mut counter = 1;
         while dst_path.exists() {
-            dst_path = output_dir.join(format!("{base_name} ({counter})"));
+            dst_path = output_dir.join(format!("{base_name} ({counter}).m4a"));
             counter += 1;
         }
 
         encode_m4a_file(
-            &Path::new(&audio.full_path),
+            Path::new(&audio.full_path),
             &dst_path,
             EncoderOptions::default(),
         )
         .map_err(|e| CoreError::Validation(e.to_string()))?;
+
+        let cover = if let Some(image) = &track_files.image {
+            let data =
+                fs::read(&image.full_path).map_err(|e| CoreError::Validation(e.to_string()))?;
+
+            let mime = detect_mime(&image.full_path, &data);
+
+            Some(CoverArt { mime, data })
+        } else {
+            None
+        };
+
+        if let Err(e) = write_metadata(
+            &dst_path,
+            &WriteAudioMetadata {
+                title: Some(track.title),
+                artist: track.metadata_artist,
+                genre: track.genre,
+                cover,
+                ..Default::default()
+            },
+        ) {
+            let _ = fs::remove_file(&dst_path);
+            return Err(CoreError::Validation(e.to_string()));
+        }
 
         return Ok(dst_path.to_string_lossy().to_string());
     } else {
@@ -57,5 +86,43 @@ fn build_safe_filename(title: &str) -> String {
         "track".to_string()
     } else {
         clean
+    }
+}
+
+fn detect_mime(path: &str, data: &[u8]) -> Option<String> {
+    if data.starts_with(b"\x89PNG\r\n\x1a\n") {
+        return Some("image/png".into());
+    }
+    if data.starts_with(&[0xFF, 0xD8, 0xFF]) {
+        return Some("image/jpeg".into());
+    }
+    if data.starts_with(b"GIF87a") || data.starts_with(b"GIF89a") {
+        return Some("image/gif".into());
+    }
+    if data.starts_with(b"RIFF") && data.len() >= 12 && &data[8..12] == b"WEBP" {
+        return Some("image/webp".into());
+    }
+    if data.starts_with(b"BM") {
+        return Some("image/bmp".into());
+    }
+    if data.starts_with(b"II*\0") || data.starts_with(b"MM\0*") {
+        return Some("image/tiff".into());
+    }
+    mime_from_ext(path)
+}
+
+fn mime_from_ext(path: &str) -> Option<String> {
+    let ext = std::path::Path::new(path)
+        .extension()?
+        .to_str()?
+        .to_ascii_lowercase();
+    match ext.as_str() {
+        "png" => Some("image/png".into()),
+        "jpg" | "jpeg" => Some("image/jpeg".into()),
+        "gif" => Some("image/gif".into()),
+        "webp" => Some("image/webp".into()),
+        "bmp" => Some("image/bmp".into()),
+        "tiff" | "tif" => Some("image/tiff".into()),
+        _ => None,
     }
 }

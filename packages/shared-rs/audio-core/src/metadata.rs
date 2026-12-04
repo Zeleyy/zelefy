@@ -1,10 +1,14 @@
 use lofty::{
+    config::WriteOptions,
     file::{AudioFile, TaggedFileExt},
-    picture::PictureType,
+    picture::{MimeType, Picture, PictureType},
     probe::Probe,
-    tag::Accessor,
+    tag::{Accessor, Tag},
 };
-use std::io::{BufReader, Cursor, Read, Seek};
+use std::{
+    io::{BufReader, Cursor, Read, Seek},
+    path::Path,
+};
 
 use crate::errors::AudioError;
 
@@ -64,4 +68,65 @@ pub fn cover_ext(c: &CoverArt) -> &'static str {
         Some("image/gif") => "gif",
         _ => "jpg",
     }
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct WriteAudioMetadata {
+    pub title: Option<String>,
+    pub artist: Option<String>,
+    pub album: Option<String>,
+    pub genre: Option<String>,
+    pub cover: Option<CoverArt>,
+}
+
+pub fn write_metadata(path: impl AsRef<Path>, meta: &WriteAudioMetadata) -> Result<(), AudioError> {
+    let path = path.as_ref();
+    let werr = |e: &dyn std::fmt::Display| AudioError::MetadataWrite(e.to_string());
+
+    let mut tagged_file = Probe::open(path)
+        .map_err(|e| werr(&e))?
+        .guess_file_type()
+        .map_err(|e| werr(&e))?
+        .read()
+        .map_err(|e| werr(&e))?;
+
+    if tagged_file.primary_tag().is_none() {
+        let tag_type = tagged_file.primary_tag_type();
+        tagged_file.insert_tag(Tag::new(tag_type));
+    }
+    let tag = tagged_file
+        .primary_tag_mut()
+        .ok_or_else(|| AudioError::MetadataWrite("no tag".into()))?;
+
+    if let Some(v) = &meta.title {
+        tag.set_title(v.clone());
+    }
+    if let Some(v) = &meta.artist {
+        tag.set_artist(v.clone());
+    }
+    if let Some(v) = &meta.album {
+        tag.set_album(v.clone());
+    }
+    if let Some(v) = &meta.genre {
+        tag.set_genre(v.clone());
+    }
+
+    if let Some(cover) = &meta.cover {
+        let mime = cover
+            .mime
+            .as_deref()
+            .map(MimeType::from_str)
+            .unwrap_or(MimeType::Jpeg);
+        let picture = Picture::unchecked(cover.data.clone())
+            .pic_type(PictureType::CoverFront)
+            .mime_type(mime)
+            .build();
+        tag.remove_picture_type(PictureType::CoverFront);
+        tag.push_picture(picture);
+    }
+
+    tagged_file
+        .save_to_path(path, WriteOptions::default())
+        .map_err(|e| werr(&e))?;
+    Ok(())
 }

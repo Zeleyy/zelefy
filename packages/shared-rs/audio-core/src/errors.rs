@@ -10,6 +10,8 @@ pub enum AudioError {
     UnsupportedBuffer,
     #[error("Не удалось прочитать метаданные")]
     Metadata,
+    #[error("Ошибка метаданных: {0}")]
+    MetadataWrite(String),
 
     #[error("Ошибка ввода-вывода: {0}")]
     Io(#[from] std::io::Error),

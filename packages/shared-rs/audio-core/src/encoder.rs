@@ -2,7 +2,6 @@ use bytes::Bytes;
 use muxide::api::{AacProfile, AudioCodec, Muxer, MuxerBuilder};
 use rusty_aac::{AacEncoder, AacEncoderConfig, AdtsHeader, Error as AacError, write_adts_header};
 use std::{
-    fs::File,
     io::{Cursor, Read, Seek, Write},
     path::Path,
 };
@@ -58,7 +57,7 @@ impl<W: Write> StreamingM4aMuxer<W> {
             .audio(AudioCodec::Aac(AacProfile::Lc), sample_rate, channels)
             .with_fast_start(true)
             .build()
-            .map_err(|e| AudioError::Encode(e.to_string()))?;
+            .map_err(|e| AudioError::Mux(e.to_string()))?;
 
         self.sample_rate = sample_rate;
         self.channels = channels;
@@ -72,12 +71,11 @@ impl<W: Write> StreamingM4aMuxer<W> {
             .as_mut()
             .ok_or_else(|| AudioError::Encode("Muxer not initialized".into()))?;
 
-        let frame_len = 7 + data.len();
         let header = write_adts_header(&AdtsHeader {
             object_type: 2,
             sample_rate: self.sample_rate,
             channels: self.channels,
-            frame_length: frame_len,
+            frame_length: 7 + data.len(),
             header_len: 7,
         });
 
@@ -85,25 +83,22 @@ impl<W: Write> StreamingM4aMuxer<W> {
         self.adts_buf.extend_from_slice(&header);
         self.adts_buf.extend_from_slice(data);
 
-        let pts_seconds = (self.frame_index * 1024) as f64 / self.sample_rate as f64;
+        let pts = (self.frame_index * 1024) as f64 / self.sample_rate as f64;
         muxer
-            .write_audio(pts_seconds, &self.adts_buf)
-            .map_err(|e| AudioError::Encode(e.to_string()))?;
+            .write_audio(pts, &self.adts_buf)
+            .map_err(|e| AudioError::Mux(e.to_string()))?;
 
         self.frame_index += 1;
         Ok(())
     }
 
     fn finish(mut self) -> Result<(), AudioError> {
-        match self.muxer.take() {
-            Some(muxer) => {
-                muxer
-                    .finish()
-                    .map_err(|e| AudioError::Encode(e.to_string()))?;
-                Ok(())
-            }
-            None => Err(AudioError::Encode("Empty audio stream".into())),
-        }
+        let muxer = self
+            .muxer
+            .take()
+            .ok_or_else(|| AudioError::Encode("Empty audio stream".into()))?;
+        muxer.finish().map_err(|e| AudioError::Mux(e.to_string()))?;
+        Ok(())
     }
 }
 
@@ -113,7 +108,7 @@ where
     W: Write,
 {
     let mut enc = AacEncoder::new(AacEncoderConfig {
-        bitrate_bps: opts.bitrate_kbps * 1000,
+        bitrate_bps: opts.bitrate_kbps.saturating_mul(1000),
         ..Default::default()
     });
     enc.set_streaming(true);
@@ -156,17 +151,16 @@ pub fn encode_m4a_from_bytes(bytes: Bytes, opts: EncoderOptions) -> Result<Vec<u
 pub fn encode_m4a_file(src: &Path, dst: &Path, opts: EncoderOptions) -> Result<(), AudioError> {
     let tmp = dst.with_extension("m4a.tmp");
     let result = (|| {
-        let input = File::open(src)?;
-        let mut w = std::io::BufWriter::new(File::create(&tmp)?);
-        encode_m4a(input, &mut w, opts)?;
-        w.flush()?;
-        w.get_ref().sync_all()?;
+        let input = std::fs::File::open(src)?;
+        let mut out = std::io::BufWriter::new(std::fs::File::create(&tmp)?);
+        encode_m4a(input, &mut out, opts)?;
+        out.flush()?;
         Ok::<(), AudioError>(())
     })();
 
     match result {
         Ok(()) => {
-            std::fs::rename(&tmp, dst.with_extension("m4a"))?;
+            std::fs::rename(&tmp, dst)?;
             Ok(())
         }
         Err(e) => {
