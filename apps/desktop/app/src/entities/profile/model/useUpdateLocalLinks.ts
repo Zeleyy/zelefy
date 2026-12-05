@@ -2,10 +2,11 @@ import { useMutation } from "@tanstack/react-query";
 import { invoke } from "@tauri-apps/api/core";
 import type { UpdateSocialLinksReqwest } from "@zelefy/types";
 import { queryClient } from "@/shared/api";
-import { profileKeys } from "../api";
+import { profileKeys, profileMutationKeys } from "../api";
 
 export const useUpdateLocalLinks = () => {
     return useMutation({
+        mutationKey: profileMutationKeys.updateLocalLinks(),
         mutationFn: ({
             profileId,
             update,

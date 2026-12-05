@@ -1,3 +1,4 @@
+use image_core::decoder::DecodedImage;
 use rusqlite::Connection;
 use std::{
     fs,
@@ -6,29 +7,23 @@ use std::{
 use uuid::Uuid;
 
 use crate::{
-    constants::IMAGE_EXTENSIONS,
     db::repository,
     models::{
-        files::{FileType, NewFile},
+        files::ImageSelection,
         libraries::Library,
         profiles::{Profile, UpdateProfile, UpdateProfileRequest},
     },
-    services::errors::CoreError,
-    storage::dirs::{image_rel_path, to_db_path},
-    utils::files::{Written, copy_file},
+    services::{errors::CoreError, libraries::resolve_library},
+    utils::{
+        files::Written,
+        images::{ImageKind, StoredImage, read_image, store_image},
+    },
 };
-
-struct CopiedImage {
-    abs: PathBuf,
-    rel: PathBuf,
-    size: i64,
-    library_id: i64,
-}
 
 enum ImageOp {
     Keep,
     Remove,
-    Set(CopiedImage),
+    Set(StoredImage),
 }
 
 pub fn update_local_profile(
@@ -41,8 +36,8 @@ pub fn update_local_profile(
         return load_profile(conn, profile_id);
     }
 
-    let needs_library = matches!(req.new_avatar_path, Some(Some(_)))
-        || matches!(req.new_banner_path, Some(Some(_)));
+    let needs_library =
+        matches!(req.new_avatar, Some(Some(_))) || matches!(req.new_banner, Some(Some(_)));
     let library = if needs_library {
         Some(resolve_library(conn, library_id)?)
     } else {
@@ -50,8 +45,18 @@ pub fn update_local_profile(
     };
 
     let mut written = Written::default();
-    let avatar = stage_image(&req.new_avatar_path, library.as_ref(), &mut written)?;
-    let banner = stage_image(&req.new_banner_path, library.as_ref(), &mut written)?;
+    let avatar = stage_image(
+        &req.new_avatar,
+        ImageKind::Avatar,
+        library.as_ref(),
+        &mut written,
+    )?;
+    let banner = stage_image(
+        &req.new_banner,
+        ImageKind::Banner,
+        library.as_ref(),
+        &mut written,
+    )?;
 
     let tx = conn.transaction()?;
 
@@ -104,28 +109,24 @@ fn load_profile(conn: &Connection, profile_id: i64) -> Result<Profile, CoreError
     repository::profiles::get_by_id(conn, profile_id)?.ok_or(CoreError::NotFound(profile_id))
 }
 
-fn resolve_library(conn: &Connection, library_id: Option<i64>) -> Result<Library, CoreError> {
-    match library_id {
-        Some(id) => repository::libraries::get_by_id(conn, id)?.ok_or(CoreError::NotFound(id)),
-        None => repository::libraries::get_primary(conn)?
-            .ok_or_else(|| CoreError::Validation("primary library not found".into())),
-    }
-}
-
 fn stage_image(
-    op: &Option<Option<String>>,
+    op: &Option<Option<ImageSelection>>,
+    kind: ImageKind,
     library: Option<&Library>,
     written: &mut Written,
 ) -> Result<ImageOp, CoreError> {
     match op {
         None => Ok(ImageOp::Keep),
         Some(None) => Ok(ImageOp::Remove),
-        Some(Some(src)) => {
+        Some(Some(selection)) => {
             let library =
                 library.ok_or_else(|| CoreError::Validation("library is required".into()))?;
-            let img = copy_image(library, Path::new(src))?;
-            written.file(img.abs.clone());
-            Ok(ImageOp::Set(img))
+
+            let decoded = read_image(Path::new(&selection.path))?;
+            let cropped = crop_selection(&decoded, selection)?;
+            let stored = store_image(library, written, kind, Uuid::new_v4(), &cropped)?;
+
+            Ok(ImageOp::Set(stored))
         }
     }
 }
@@ -137,36 +138,29 @@ fn apply_image(
     Ok(match op {
         ImageOp::Keep => None,
         ImageOp::Remove => Some(None),
-        ImageOp::Set(img) => Some(Some(repository::files::create(
-            tx,
-            &NewFile {
-                file_type: FileType::Image,
-                library_id: Some(img.library_id),
-                path: to_db_path(&img.rel),
-                is_link: false,
-                size_bytes: img.size,
-                hash: None,
-            },
-        )?)),
+        ImageOp::Set(img) => Some(Some(repository::files::create(tx, &img.to_new_file())?)),
     })
 }
 
-fn copy_image(library: &Library, src: &Path) -> Result<CopiedImage, CoreError> {
-    let ext = src
-        .extension()
-        .and_then(|e| e.to_str())
-        .map(str::to_lowercase)
-        .filter(|e| IMAGE_EXTENSIONS.contains(&e.as_str()))
-        .ok_or_else(|| CoreError::Validation(format!("unsupported image: {}", src.display())))?;
+fn crop_selection(
+    decoded: &DecodedImage,
+    selection: &ImageSelection,
+) -> Result<DecodedImage, CoreError> {
+    let crop = &selection.crop;
 
-    let rel = image_rel_path(Uuid::new_v4(), &ext);
-    let abs = Path::new(&library.path).join(&rel);
-    let size = copy_file(src, &abs)?;
+    let x = crop.x.max(0) as u32;
+    let y = crop.y.max(0) as u32;
 
-    Ok(CopiedImage {
-        abs,
-        rel,
-        size,
-        library_id: library.library_id,
-    })
+    if x >= decoded.width || y >= decoded.height {
+        return Err(CoreError::Validation("crop origin outside image".into()));
+    }
+
+    let w = crop.width.min(decoded.width - x);
+    let h = crop.height.min(decoded.height - y);
+    if w == 0 || h == 0 {
+        return Err(CoreError::Validation("crop area is empty".into()));
+    }
+
+    image_core::processor::crop(decoded, x, y, w, h)
+        .map_err(|e| CoreError::Validation(format!("failed to crop image: {e}")))
 }

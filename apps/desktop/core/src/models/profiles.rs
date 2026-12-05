@@ -2,7 +2,7 @@ use rusqlite::Row;
 use serde::{Deserialize, Serialize};
 use zelefy_common::double_option;
 
-use crate::models::utils::TimestampMs;
+use crate::models::{files::ImageSelection, utils::TimestampMs};
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -66,9 +66,9 @@ pub struct UpdateProfileRequest {
     #[serde(default, with = "double_option")]
     pub location: Option<Option<String>>,
     #[serde(default, with = "double_option")]
-    pub new_avatar_path: Option<Option<String>>,
+    pub new_avatar: Option<Option<ImageSelection>>,
     #[serde(default, with = "double_option")]
-    pub new_banner_path: Option<Option<String>>,
+    pub new_banner: Option<Option<ImageSelection>>,
 }
 
 impl UpdateProfileRequest {
@@ -77,8 +77,8 @@ impl UpdateProfileRequest {
             && self.permalink.is_none()
             && self.bio.is_none()
             && self.location.is_none()
-            && self.new_avatar_path.is_none()
-            && self.new_banner_path.is_none()
+            && self.new_avatar.is_none()
+            && self.new_banner.is_none()
     }
 }
 

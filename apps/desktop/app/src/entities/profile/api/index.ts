@@ -1,2 +1,2 @@
 export { fetchLocalProfiles, fetchServerProfiles } from "./fetchProfiles";
-export { profileKeys } from "./profileKeys";
+export { profileKeys, profileMutationKeys } from "./profileKeys";

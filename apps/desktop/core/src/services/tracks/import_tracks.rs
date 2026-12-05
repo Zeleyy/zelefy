@@ -1,13 +1,9 @@
 use audio_core::{
     AUDIO_EXTENSIONS,
-    metadata::{AudioMetadata, cover_ext, read_metadata},
+    metadata::{AudioMetadata, read_metadata},
 };
-use rusqlite::Connection;
 use serde::Serialize;
-use std::{
-    fs::File,
-    path::{Path, PathBuf},
-};
+use std::{fs::File, path::Path};
 use uuid::Uuid;
 
 use crate::{
@@ -18,9 +14,12 @@ use crate::{
         libraries::Library,
         tracks::{LocalTrackResponse, NewTrack, NewTrackFile},
     },
-    services::{errors::CoreError, tracks::load_track},
-    storage::dirs::{audio_rel_path, image_rel_path, to_db_path},
-    utils::files::{Written, copy_file, create_file_with_data},
+    services::{errors::CoreError, libraries::resolve_library, tracks::load_track},
+    storage::dirs::{audio_rel_path, to_db_path},
+    utils::{
+        files::{Written, copy_file},
+        images::{ImageKind, store_image},
+    },
 };
 
 #[derive(Serialize)]
@@ -62,19 +61,13 @@ pub fn import_tracks(
     Ok(out)
 }
 
-struct StoredFile {
-    kind: FileType,
-    path: String,
-    size: i64,
-}
-
 struct TrackInfo {
     local_uuid: Uuid,
     title: String,
     duration_ms: i64,
     genre: Option<String>,
     artist: Option<String>,
-    files: Vec<StoredFile>,
+    files: Vec<NewFile>,
 }
 
 fn import_one(
@@ -85,30 +78,27 @@ fn import_one(
     let src = Path::new(path);
     let ext = audio_extension(src)?;
     let local_uuid = Uuid::new_v4();
-    let root = Path::new(&library.path);
     let meta = read_file_metadata(src);
     let mut written = Written::default();
-    let mut files = Vec::new();
+    let mut files = Vec::with_capacity(2);
 
     let audio_rel = audio_rel_path(local_uuid, &ext);
-    let audio_dest = root.join(&audio_rel);
+    let audio_dest = Path::new(&library.path).join(&audio_rel);
     written.file(audio_dest.clone());
     let size = copy_file(src, &audio_dest)?;
-    files.push(StoredFile {
-        kind: FileType::Audio,
+    files.push(NewFile {
+        file_type: FileType::Audio,
+        library_id: Some(library.library_id),
         path: to_db_path(&audio_rel),
-        size,
+        is_link: false,
+        size_bytes: size,
+        hash: None,
     });
 
     if let Some(c) = &meta.cover {
-        let rel = image_rel_path(local_uuid, cover_ext(c));
-        files.push(save_asset(
-            root,
-            &mut written,
-            FileType::Image,
-            rel,
-            &c.data,
-        )?);
+        let img = image_core::decoder::decode(&c.data)?;
+        let cover = store_image(library, &mut written, ImageKind::Cover, local_uuid, &img)?;
+        files.push(cover.to_new_file());
     }
 
     let info = TrackInfo {
@@ -123,33 +113,12 @@ fn import_one(
         files,
     };
 
-    let track = register(db, library.library_id, info)?;
+    let track = register(db, info)?;
     written.keep();
     Ok(track)
 }
 
-fn save_asset(
-    root: &Path,
-    written: &mut Written,
-    kind: FileType,
-    rel: PathBuf,
-    data: &[u8],
-) -> Result<StoredFile, CoreError> {
-    let dest = root.join(&rel);
-    written.file(dest.clone());
-    create_file_with_data(&dest, data)?;
-    Ok(StoredFile {
-        kind,
-        path: to_db_path(&rel),
-        size: data.len() as i64,
-    })
-}
-
-fn register(
-    db: &DbState,
-    library_id: i64,
-    info: TrackInfo,
-) -> Result<LocalTrackResponse, CoreError> {
+fn register(db: &DbState, info: TrackInfo) -> Result<LocalTrackResponse, CoreError> {
     let mut conn = db.lock();
     let tx = conn.transaction()?;
 
@@ -165,25 +134,15 @@ fn register(
         },
     )?;
 
-    for f in info.files {
-        let file_id = repository::files::create(
-            &tx,
-            &NewFile {
-                file_type: f.kind,
-                library_id: Some(library_id),
-                path: f.path,
-                is_link: false,
-                size_bytes: f.size,
-                hash: None,
-            },
-        )?;
+    for file in &info.files {
+        let file_id = repository::files::create(&tx, file)?;
 
         repository::tracks::track_files::create(
             &tx,
             &NewTrackFile {
                 track_id,
                 file_id,
-                file_type: f.kind,
+                file_type: file.file_type,
             },
         )?;
     }
@@ -221,16 +180,6 @@ fn file_title(src: &Path) -> String {
     src.file_stem()
         .map(|s| s.to_string_lossy().into_owned())
         .unwrap_or_else(|| "Untitled".into())
-}
-
-fn resolve_library(conn: &Connection, library_id: Option<i64>) -> Result<Library, CoreError> {
-    match library_id {
-        Some(id) => {
-            repository::libraries::get_by_id(conn, id)?.ok_or_else(|| CoreError::NotFound(id))
-        }
-        None => repository::libraries::get_primary(conn)?
-            .ok_or_else(|| CoreError::Validation("no primary library".into())),
-    }
 }
 
 fn read_file_metadata(path: &Path) -> AudioMetadata {

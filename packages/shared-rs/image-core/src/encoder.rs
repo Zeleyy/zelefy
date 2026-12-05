@@ -1,9 +1,7 @@
 use bytes::Bytes;
 
 #[cfg(feature = "webp")]
-use webp_rust::{
-    ImageBuffer, LossyEncodingConfig, encoder::encode_lossy_image_to_webp_with_config,
-};
+use webp::{Encoder, WebPConfig};
 
 #[cfg(feature = "webp")]
 use crate::{ImageError, ImageResult, decoder::DecodedImage};
@@ -24,20 +22,15 @@ impl Default for EncodeOptions {
 
 #[cfg(feature = "webp")]
 pub fn encode_webp(img: &DecodedImage, opts: &EncodeOptions) -> ImageResult<Bytes> {
-    let buffer = ImageBuffer {
-        width: img.width as usize,
-        height: img.height as usize,
-        rgba: img.pixels.clone(),
-    };
+    let mut config =
+        WebPConfig::new().map_err(|_| ImageError::Encode("failed to init WebPConfig".into()))?;
+    config.quality = opts.quality;
+    config.method = opts.method as i32;
 
-    let config = LossyEncodingConfig {
-        quality: opts.quality,
-        method: opts.method,
-        ..Default::default()
-    };
+    let encoder = Encoder::from_rgba(&img.pixels, img.width, img.height);
+    let mem = encoder
+        .encode_advanced(&config)
+        .map_err(|e| ImageError::Encode(format!("{e:?}")))?;
 
-    let bytes = encode_lossy_image_to_webp_with_config(&buffer, &config)
-        .map_err(|e| ImageError::Encode(e.to_string()))?;
-
-    Ok(Bytes::from(bytes))
+    Ok(Bytes::copy_from_slice(&mem))
 }

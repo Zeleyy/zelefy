@@ -1,4 +1,5 @@
 use crate::audio::errors::EngineError;
+use image_core::ImageError;
 
 #[derive(Debug, thiserror::Error)]
 pub enum CoreError {
@@ -31,4 +32,7 @@ pub enum CoreError {
 
     #[error("audio engine did not respond in time")]
     EngineTimeout,
+
+    #[error("{0}")]
+    Image(#[from] ImageError),
 }

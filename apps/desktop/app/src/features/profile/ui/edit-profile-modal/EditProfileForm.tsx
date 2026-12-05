@@ -211,8 +211,8 @@ const buildProfileUpdate = (
         permalink: permalink !== profile.permalink ? permalink : undefined,
         bio: bio !== (profile.bio ?? null) ? bio : undefined,
         location: location !== (profile.location ?? null) ? location : undefined,
-        newAvatarPath: avatar === null ? null : toSelection(avatar)?.path,
-        newBannerPath: banner === null ? null : toSelection(banner)?.path,
+        newAvatar: toSelection(avatar),
+        newBanner: toSelection(banner),
     };
 };
 

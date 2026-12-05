@@ -16,20 +16,27 @@ export const EditProfileModal = ({ profileId, onClose }: ModalComponentProps<"ed
     const { t } = useTranslation();
     const { data: profile } = useProfile(profileId);
     const { data: links = [] } = useProfileLinks(profileId);
-    const { mutate: updateLocalProfile, isPending: profilePending } = useUpdateLocalProfile();
-    const { mutate: updateLocalLinks, isPending: linksPending } = useUpdateLocalLinks();
+    const { mutateAsync: updateLocalProfileAsync, profilePending } = useUpdateLocalProfile();
+    const { mutateAsync: updateLocalLinksAsync, isPending: linksPending } = useUpdateLocalLinks();
 
-    const handleSubmit = (payload: EditProfileSubmit) => {
+    const handleSubmit = async (payload: EditProfileSubmit) => {
         if (typeof profileId !== "number" || profilePending || linksPending) return;
+
+        const tasks: Promise<unknown>[] = [];
+
         if (!isEmptyUpdate(payload.profile)) {
-            updateLocalProfile(
-                { profileId, update: payload.profile },
-                { onSuccess: () => onClose() },
-            );
+            tasks.push(updateLocalProfileAsync({ profileId, update: payload.profile }));
         }
         if (payload.links !== undefined) {
-            updateLocalLinks({ profileId, update: payload.links }, { onSuccess: () => onClose() });
+            tasks.push(updateLocalLinksAsync({ profileId, update: payload.links }));
         }
+
+        if (tasks.length === 0) {
+            onClose();
+            return;
+        }
+
+        await Promise.allSettled(tasks);
         onClose();
     };
 

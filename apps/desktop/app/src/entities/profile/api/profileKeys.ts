@@ -10,3 +10,12 @@ export const profileKeys = {
 
     batch: (ids: ProfileId[]) => [...profileKeys.all, "batch", ids] as const,
 };
+
+export const profileMutationKeys = {
+    all: ["profile"] as const,
+
+    local: () => [...profileMutationKeys.all, "local"] as const,
+
+    updateLocalProfile: () => [...profileMutationKeys.local(), "update-profile"] as const,
+    updateLocalLinks: () => [...profileMutationKeys.local(), "update-links"] as const,
+};

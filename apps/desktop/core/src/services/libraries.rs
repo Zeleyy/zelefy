@@ -3,7 +3,7 @@ use std::path::PathBuf;
 
 use crate::{
     db::repository::libraries,
-    models::libraries::{NewLibrary, UpdateLibrary},
+    models::libraries::{Library, NewLibrary, UpdateLibrary},
     services::{errors::CoreError, utils::is_unique_violation_on_path},
     storage::{DataDirs, resolve_data_root},
 };
@@ -144,4 +144,12 @@ pub fn set_primary_library(conn: &mut Connection, library_id: i64) -> Result<(),
 
     tx.commit()?;
     Ok(())
+}
+
+pub fn resolve_library(conn: &Connection, library_id: Option<i64>) -> Result<Library, CoreError> {
+    match library_id {
+        Some(id) => libraries::get_by_id(conn, id)?.ok_or_else(|| CoreError::NotFound(id)),
+        None => libraries::get_primary(conn)?
+            .ok_or_else(|| CoreError::Validation("no primary library".into())),
+    }
 }

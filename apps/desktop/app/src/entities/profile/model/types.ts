@@ -1,5 +1,6 @@
 import type { NullablePatch, Profile } from "@zelefy/types";
 import { toSrc } from "@/shared/lib/utils";
+import type { ImageSelection } from "@/shared/types";
 
 export interface LocalProfile {
     profileId: number;
@@ -29,8 +30,8 @@ export interface UpdateProfileRequest {
     bio?: NullablePatch<string>;
     location?: NullablePatch<string>;
 
-    newAvatarPath?: NullablePatch<string>;
-    newBannerPath?: NullablePatch<string>;
+    newAvatar?: NullablePatch<ImageSelection>;
+    newBanner?: NullablePatch<ImageSelection>;
 }
 
 interface AddedLink {
