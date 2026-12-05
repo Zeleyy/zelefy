@@ -9,7 +9,7 @@
         "lint": "pnpm -r run lint"
     },
     "devDependencies": {
-        "knip": "^6.50.0",
+        "knip": "^6.51.1",
         "prettier": "^3.10.2",
         "prettier-plugin-sql": "^0.20.0",
         "prettier-plugin-toml": "^4.1.0"

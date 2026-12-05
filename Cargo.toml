@@ -8,6 +8,7 @@ members = [
     "packages/shared-rs/backend",
     "packages/shared-rs/error-derive",
     "packages/shared-rs/audio-core",
+    "packages/shared-rs/image-core",
 ]
 resolver = "2"
 

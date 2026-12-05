@@ -1,8 +1,6 @@
 pub mod convert_to_webp;
-pub mod errors;
 
 pub use convert_to_webp::*;
-pub use errors::*;
 
 pub const ALLOWED_IMAGE_TYPES: &[&str] = &["image/jpeg", "image/png", "image/webp"];
 
