@@ -34,8 +34,7 @@ pub async fn update_local_profile(
 ) -> Result<Profile, String> {
     tauri::async_runtime::spawn_blocking(move || {
         let db = app.state::<DbState>();
-        let mut conn = db.lock();
-        services::profiles::update_local_profile(&mut conn, profile_id, library_id, update)
+        services::profiles::update_local_profile(&db, profile_id, library_id, update)
     })
     .await
     .map_err(|e| e.to_string())?

@@ -73,7 +73,9 @@ export const EditTrackModal = ({ trackId, onClose }: ModalComponentProps<"editTr
                     bpm: draft.bpm ? Number(draft.bpm) : null,
                     keySignature: draft.keySignature || null,
                     description: draft.description || null,
-                    newCoverPath: cover.draft === null ? null : cover.draft?.path,
+                    newCover: cover.draft
+                        ? { path: cover.draft.path, crop: cover.draft.crop }
+                        : cover.draft,
                 },
             },
             {

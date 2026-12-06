@@ -1,7 +1,7 @@
 use image_core::{
     ImageError,
     decoder::decode,
-    encoder::{EncodeOptions, encode_webp},
+    encoder::{WebpEncodeOptions, encode_webp},
     processor::{Filter, fit_to_target},
 };
 
@@ -12,6 +12,6 @@ pub fn convert_to_webp(
 ) -> Result<Vec<u8>, ImageError> {
     let img = decode(input)?;
     let fitted = fit_to_target(&img, target_width, target_height, Filter::CatmullRom)?;
-    let bytes = encode_webp(&fitted, &EncodeOptions::default())?;
+    let bytes = encode_webp(&fitted, &WebpEncodeOptions::default())?;
     Ok(bytes.to_vec())
 }

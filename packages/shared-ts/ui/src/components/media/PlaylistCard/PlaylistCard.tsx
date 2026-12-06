@@ -24,6 +24,7 @@ export const PlaylistCard = ({
             <CoverPlayOverlay
                 src={coverSrc}
                 alt={title}
+                seed={title}
                 isPlaying={isPlaying}
                 onPlayClick={onPlayClick}
                 onCoverClick={onOpen}

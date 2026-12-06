@@ -2,7 +2,7 @@ use rusqlite::Row;
 use serde::{Deserialize, Serialize};
 use zelefy_common::{CursorPage, double_option};
 
-use crate::models::utils::TimestampMs;
+use crate::models::{files::ImageSelection, utils::TimestampMs};
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -116,11 +116,11 @@ pub struct UpdatePlaylistRequest {
     #[serde(default, with = "double_option")]
     pub description: Option<Option<String>>,
     #[serde(default, with = "double_option")]
-    pub new_cover_path: Option<Option<String>>,
+    pub new_cover: Option<Option<ImageSelection>>,
 }
 
 impl UpdatePlaylistRequest {
     pub fn is_empty(&self) -> bool {
-        self.title.is_none() && self.description.is_none() && self.new_cover_path.is_none()
+        self.title.is_none() && self.description.is_none() && self.new_cover.is_none()
     }
 }

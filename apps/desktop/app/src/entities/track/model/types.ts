@@ -1,5 +1,6 @@
 import type { CursorPage, NullablePatch, PlayerTrack } from "@zelefy/types";
 import { toSrc } from "@/shared/lib/utils";
+import type { ImageSelection } from "@/shared/types";
 
 export const FileType = {
     audio: 0,
@@ -75,7 +76,7 @@ export interface UpdateTrack {
 }
 
 export interface UpdateTrackRequest extends UpdateTrack {
-    newCoverPath?: NullablePatch<string>;
+    newCover?: NullablePatch<ImageSelection>;
 }
 
 export interface LocalTrack extends Track {

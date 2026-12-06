@@ -71,7 +71,7 @@ export const EditProfileModal = ({ profileId, onClose }: ModalComponentProps<"ed
                     id={FORM_ID}
                     profile={profile}
                     links={links}
-                    onSubmit={handleSubmit}
+                    onSubmit={(payload) => void handleSubmit(payload)}
                 />
             ) : (
                 <SpinnerLoader isLoading />

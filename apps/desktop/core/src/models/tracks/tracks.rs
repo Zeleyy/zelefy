@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 use zelefy_common::{CursorPage, double_option};
 
-use crate::models::{tracks::TrackFilesWithPath, utils::TimestampMs};
+use crate::models::{files::ImageSelection, tracks::TrackFilesWithPath, utils::TimestampMs};
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -112,5 +112,5 @@ pub struct UpdateTrackRequest {
     #[serde(flatten)]
     pub update_track: UpdateTrack,
     #[serde(default, with = "double_option")]
-    pub new_cover_path: Option<Option<String>>,
+    pub new_cover: Option<Option<ImageSelection>>,
 }

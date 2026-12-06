@@ -66,3 +66,19 @@ pub struct UpdateFile {
     pub size_bytes: Option<i64>,
     pub hash: Option<Option<String>>,
 }
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CropRect {
+    pub x: i32,
+    pub y: i32,
+    pub width: u32,
+    pub height: u32,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ImageSelection {
+    pub path: String,
+    pub crop: CropRect,
+}

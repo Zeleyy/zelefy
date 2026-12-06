@@ -1,29 +1,38 @@
+use audio_core::{
+    encoder::{EncoderOptions, encode_m4a_file},
+    metadata::{CoverArt, WriteAudioMetadata, write_metadata},
+};
+use image_core::encoder::JpegEncodeOptions;
+use sanitize_filename::{Options, sanitize_with_options};
 use std::{
     fs,
     path::{Path, PathBuf},
 };
 
-use audio_core::{
-    encoder::{EncoderOptions, encode_m4a_file},
-    metadata::{CoverArt, WriteAudioMetadata, write_metadata},
+use crate::{
+    db::{DbState, repository},
+    services::errors::CoreError,
+    utils::images::read_image,
 };
-use rusqlite::Connection;
-use sanitize_filename::{Options, sanitize_with_options};
-
-use crate::{db::repository, services::errors::CoreError};
 
 pub fn export_local_track(
-    conn: &mut Connection,
+    db: &DbState,
     track_id: i64,
     output_dir: PathBuf,
 ) -> Result<String, CoreError> {
-    let tx = conn.transaction()?;
+    let (track, track_files) = {
+        let mut conn = db.lock();
+        let tx = conn.transaction()?;
 
-    let track = repository::tracks::tracks::get_by_id(&tx, track_id)?
-        .ok_or_else(|| CoreError::NotFound(track_id))?;
-    let track_files = repository::tracks::track_files::get_by_track_id_with_paths(&tx, track_id)?;
+        let track = repository::tracks::tracks::get_by_id(&tx, track_id)?
+            .ok_or_else(|| CoreError::NotFound(track_id))?;
+        let track_files =
+            repository::tracks::track_files::get_by_track_id_with_paths(&tx, track_id)?;
 
-    tx.commit()?;
+        tx.commit()?;
+
+        (track, track_files)
+    };
 
     if let Some(audio) = track_files.audio {
         let base_name = build_safe_filename(&track.title);
@@ -42,12 +51,16 @@ pub fn export_local_track(
         .map_err(|e| CoreError::Validation(e.to_string()))?;
 
         let cover = if let Some(image) = &track_files.image {
+            let decoded_image = read_image(Path::new(&image.full_path))?;
             let data =
-                fs::read(&image.full_path).map_err(|e| CoreError::Validation(e.to_string()))?;
+                image_core::encoder::encode_jpeg(&decoded_image, &JpegEncodeOptions::default())?;
 
             let mime = detect_mime(&image.full_path, &data);
 
-            Some(CoverArt { mime, data })
+            Some(CoverArt {
+                mime,
+                data: data.to_vec(),
+            })
         } else {
             None
         };

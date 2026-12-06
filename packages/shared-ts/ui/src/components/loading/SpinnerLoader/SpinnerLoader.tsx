@@ -11,7 +11,7 @@ export interface SpinnerLoaderProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 export const SpinnerLoader = ({
-    isLoading = false,
+    isLoading = true,
     size = "md",
     className,
     ...rest

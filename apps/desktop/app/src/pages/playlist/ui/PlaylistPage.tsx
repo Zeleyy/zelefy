@@ -99,9 +99,6 @@ export const PlaylistPage = () => {
     );
 
     if (typeof playlistId === "string") return <EmptyState title="Not supported yet" />; // TODO remote
-    if (isLoading) return <SpinnerLoader isLoading />;
-    if (isError) return <EmptyState title={t("playlist.list.error")} description={String(error)} />;
-    if (trackIds.length === 0) return <EmptyState title={t("playlist.list.empty")} />;
 
     return (
         <>
@@ -138,28 +135,38 @@ export const PlaylistPage = () => {
 
             <DraggableList<TrackId> items={trackIds} onReorder={handleReorder}>
                 <Flex direction="column" gap="xs">
-                    {trackIds.map((trackId, i) => (
-                        <DraggableItem key={trackId} id={trackId}>
-                            {({ setNodeRef, style, isDragging, listeners, attributes }) => (
-                                <PlaylistTrackRow
-                                    index={i}
-                                    trackId={trackId}
-                                    isActive={
-                                        isPlaying && isCurrentPlaylist && currentTrackId === trackId
-                                    }
-                                    canEdit={isLocal}
-                                    onRowClick={handleRowClick}
-                                    onAddToPlaylist={addToPlaylist}
-                                    onRemoveFromPlaylist={removeTrack}
-                                    setNodeRef={setNodeRef}
-                                    style={style}
-                                    listeners={listeners}
-                                    attributes={attributes}
-                                    isDragging={isDragging}
-                                />
-                            )}
-                        </DraggableItem>
-                    ))}
+                    {isLoading ? (
+                        <SpinnerLoader />
+                    ) : isError ? (
+                        <EmptyState title={t("playlist.list.error")} description={String(error)} />
+                    ) : trackIds.length === 0 ? (
+                        <EmptyState title={t("playlist.list.empty")} />
+                    ) : (
+                        trackIds.map((trackId, i) => (
+                            <DraggableItem key={trackId} id={trackId}>
+                                {({ setNodeRef, style, isDragging, listeners, attributes }) => (
+                                    <PlaylistTrackRow
+                                        index={i}
+                                        trackId={trackId}
+                                        isActive={
+                                            isPlaying &&
+                                            isCurrentPlaylist &&
+                                            currentTrackId === trackId
+                                        }
+                                        canEdit={isLocal}
+                                        onRowClick={handleRowClick}
+                                        onAddToPlaylist={addToPlaylist}
+                                        onRemoveFromPlaylist={removeTrack}
+                                        setNodeRef={setNodeRef}
+                                        style={style}
+                                        listeners={listeners}
+                                        attributes={attributes}
+                                        isDragging={isDragging}
+                                    />
+                                )}
+                            </DraggableItem>
+                        ))
+                    )}
                 </Flex>
             </DraggableList>
 

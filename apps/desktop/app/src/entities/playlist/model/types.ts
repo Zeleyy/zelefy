@@ -1,3 +1,4 @@
+import type { ImageSelection } from "@/shared/types";
 import type { CursorPage, NullablePatch } from "@zelefy/types";
 
 export type PlaylistId = string | number;
@@ -26,7 +27,7 @@ export interface NewPlaylistRequest extends NewPlaylist {
 export interface UpdatePlaylistRequest {
     title?: string;
     description?: NullablePatch<string>;
-    newCoverPath?: NullablePatch<string>;
+    newCover?: NullablePatch<ImageSelection>;
 }
 
 export interface MoveTrackRequest {

@@ -18,3 +18,9 @@ export const trackKeys = {
     remoteFeed: (search: string) => [...trackKeys.remoteFeeds(), { search }] as const,
     remoteIdsFeed: (search: string) => [...trackKeys.remoteFeeds(), "ids", { search }] as const,
 };
+
+export const trackMutationKeys = {
+    all: ["track"] as const,
+
+    exports: () => [...trackMutationKeys.all, "export"] as const,
+};

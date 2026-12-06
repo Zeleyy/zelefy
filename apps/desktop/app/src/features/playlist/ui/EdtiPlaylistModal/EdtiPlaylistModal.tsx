@@ -57,7 +57,7 @@ export const EdtiPlaylistModal = ({ playlistId, onClose }: ModalComponentProps<"
                 update: {
                     title: draft.title || undefined,
                     description: draft.description || null,
-                    newCoverPath: cover.draft?.path,
+                    newCover: cover.draft,
                 },
             },
             {

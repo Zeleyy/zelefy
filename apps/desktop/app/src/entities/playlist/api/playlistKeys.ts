@@ -21,3 +21,11 @@ export const playlistKeys = {
 
     feed: (playlistId: PlaylistId) => [...playlistKeys.feeds(), playlistId] as const,
 };
+
+export const playlistMutationKeys = {
+    all: ["playlist"] as const,
+
+    local: () => [...playlistMutationKeys.all, "local"] as const,
+
+    updateLocalPlaylist: () => [...playlistMutationKeys.local(), "update-playlist"] as const,
+};

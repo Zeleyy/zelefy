@@ -8,7 +8,7 @@ use zelefy_backend::{
     img::{ALLOWED_IMAGE_TYPES, convert_to_webp},
     s3::{build_key, delete_object, extract_key_from_url, upload_object},
 };
-use zelefy_common::profiles::UpdateProfile;
+use zelefy_common::{IMAGE_AVATAR_SIZE, profiles::UpdateProfile};
 
 use crate::{config::Config, db::repository::profiles, services::errors::ProfileServiceError};
 
@@ -42,10 +42,12 @@ pub async fn update_avatar(
 
     let new_key = build_key("avatars", user_id, "webp");
 
-    let webp_bytes = tokio::task::spawn_blocking(move || convert_to_webp(&avatar, 800, 800))
-        .await
-        .map_err(|e| ProfileServiceError::ImageProcessingFailed(e.to_string()))?
-        .map_err(|_| ProfileServiceError::UnsupportedImageFormat)?;
+    let webp_bytes = tokio::task::spawn_blocking(move || {
+        convert_to_webp(&avatar, IMAGE_AVATAR_SIZE.width, IMAGE_AVATAR_SIZE.height)
+    })
+    .await
+    .map_err(|e| ProfileServiceError::ImageProcessingFailed(e.to_string()))?
+    .map_err(|_| ProfileServiceError::UnsupportedImageFormat)?;
 
     upload_object(
         &s3_client,

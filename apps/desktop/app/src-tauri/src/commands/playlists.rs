@@ -9,7 +9,7 @@ use desktop_core::{
     },
     services,
 };
-use tauri::State;
+use tauri::{AppHandle, Manager, State};
 
 #[tauri::command]
 pub fn get_local_playlist(
@@ -93,15 +93,19 @@ pub fn create_local_playlist(
 }
 
 #[tauri::command]
-pub fn update_local_playlist(
-    db: State<'_, DbState>,
+pub async fn update_local_playlist(
+    app: AppHandle,
     playlist_id: i64,
     library_id: Option<i64>,
     update: UpdatePlaylistRequest,
 ) -> Result<i64, String> {
-    let mut conn = db.lock();
-    services::playlists::update_local_playlist(&mut conn, playlist_id, library_id, update)
-        .map_err(|e| e.to_string())
+    tauri::async_runtime::spawn_blocking(move || {
+        let db = app.state::<DbState>();
+        services::playlists::update_local_playlist(&db, playlist_id, library_id, update)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+    .map_err(|e| e.to_string())
 }
 
 #[tauri::command]

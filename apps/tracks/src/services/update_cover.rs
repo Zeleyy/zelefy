@@ -6,7 +6,10 @@ use zelefy_backend::{
     img::{ALLOWED_IMAGE_TYPES, convert_to_webp},
     s3::{build_key, delete_object, extract_key_from_url, upload_object},
 };
-use zelefy_common::tracks::{TrackWithStats, UpdateTrack};
+use zelefy_common::{
+    IMAGE_COVER_SIZE,
+    tracks::{TrackWithStats, UpdateTrack},
+};
 
 use crate::{
     config::Config,
@@ -44,10 +47,12 @@ pub async fn update_cover(
 
     let new_key = build_key("covers", track_id, "webp");
 
-    let webp_bytes = tokio::task::spawn_blocking(move || convert_to_webp(&cover, 1500, 1500))
-        .await
-        .map_err(|e| TrackServiceError::ImageProcessingFailed(e.to_string()))?
-        .map_err(|_| TrackServiceError::UnsupportedImageFormat)?;
+    let webp_bytes = tokio::task::spawn_blocking(move || {
+        convert_to_webp(&cover, IMAGE_COVER_SIZE.width, IMAGE_COVER_SIZE.width)
+    })
+    .await
+    .map_err(|e| TrackServiceError::ImageProcessingFailed(e.to_string()))?
+    .map_err(|_| TrackServiceError::UnsupportedImageFormat)?;
 
     upload_object(
         &s3_client,

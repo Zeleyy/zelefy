@@ -45,9 +45,7 @@ pub async fn export_local_track(
 ) -> Result<String, String> {
     tauri::async_runtime::spawn_blocking(move || {
         let db = app.state::<DbState>();
-        let mut conn = db.lock();
-        services::tracks::export_local_track(&mut conn, track_id, output_dir)
-            .map_err(|e| e.to_string())
+        services::tracks::export_local_track(&db, track_id, output_dir)
     })
     .await
     .map_err(|e| e.to_string())?
