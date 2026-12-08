@@ -1,5 +1,5 @@
 use audio_core::{
-    AUDIO_EXTENSIONS,
+    format::AudioFormat,
     metadata::{AudioMetadata, read_metadata},
 };
 use serde::Serialize;
@@ -76,7 +76,9 @@ fn import_one(
     path: &str,
 ) -> Result<LocalTrackResponse, CoreError> {
     let src = Path::new(path);
-    let ext = audio_extension(src)?;
+    let format = AudioFormat::detect(src)
+        .ok_or_else(|| CoreError::Validation("unsupported or unknown audio format".to_string()))?;
+    let ext = format.extension();
     let local_uuid = Uuid::new_v4();
     let meta = read_file_metadata(src);
     let mut written = Written::default();
@@ -152,28 +154,6 @@ fn register(db: &DbState, info: TrackInfo) -> Result<LocalTrackResponse, CoreErr
     let response = load_track(&tx, track_id)?;
     tx.commit()?;
     Ok(response)
-}
-
-fn audio_extension(src: &Path) -> Result<String, CoreError> {
-    if !src.is_file() {
-        return Err(CoreError::Validation(format!(
-            "not a file: {}",
-            src.display()
-        )));
-    }
-
-    let ext = src
-        .extension()
-        .and_then(|e| e.to_str())
-        .map(str::to_lowercase);
-
-    match ext {
-        Some(e) if AUDIO_EXTENSIONS.contains(&e.as_str()) => Ok(e),
-        _ => Err(CoreError::Validation(format!(
-            "unsupported format: {}",
-            src.display()
-        ))),
-    }
 }
 
 fn file_title(src: &Path) -> String {

@@ -1,6 +1,7 @@
 pub mod decoder;
 pub mod encoder;
 pub mod errors;
+pub mod format;
 pub mod metadata;
 pub mod processor;
 
