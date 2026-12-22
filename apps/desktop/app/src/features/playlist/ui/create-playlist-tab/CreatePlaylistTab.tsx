@@ -4,7 +4,7 @@ import { Button, Flex, InputLabel } from "@zelefy/ui";
 import type { LocalTrackResponse } from "@/entities/track";
 import type { PlaylistWithFirstTrackId } from "@/entities/playlist";
 import { useCreateLocalPlaylist } from "../../hooks";
-import { CreatedPlaylistView } from "../CreatedPlaylistView";
+import { CreatedPlaylistView } from "../created-playlist-view";
 
 export const CreatePlaylistTab = ({ track }: { track: LocalTrackResponse }) => {
     const { t } = useTranslation();

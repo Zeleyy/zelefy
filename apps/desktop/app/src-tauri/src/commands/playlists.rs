@@ -2,8 +2,9 @@ use desktop_core::{
     db::{repository, DbState},
     models::{
         playlists::{
-            MoveTrackRequest, NewPlaylistRequest, Playlist, PlaylistCursor, PlaylistTrackCursor,
-            PlaylistTracksPage, PlaylistWithFirstTrackId, PlaylistsPage, UpdatePlaylistRequest,
+            MoveTrackRequest, NewPlaylistRequest, Playlist, PlaylistCursor, PlaylistStats,
+            PlaylistTrackCursor, PlaylistTracksPage, PlaylistWithFirstTrackId, PlaylistsPage,
+            UpdatePlaylistRequest,
         },
         utils::SearchQuery,
     },
@@ -81,6 +82,15 @@ pub fn get_local_playlist_track_ids(
     let conn = db.lock();
     repository::playlists::playlist_tracks::get_all_track_ids(&conn, playlist_id)
         .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn get_local_playlist_stats(
+    db: State<'_, DbState>,
+    playlist_id: i64,
+) -> Result<PlaylistStats, String> {
+    let conn = db.lock();
+    repository::playlists::get_stats(&conn, playlist_id).map_err(|e| e.to_string())
 }
 
 #[tauri::command]

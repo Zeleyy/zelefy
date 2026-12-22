@@ -4,6 +4,7 @@ import { Button, Cover, Flex } from "@zelefy/ui";
 import type { PlaylistWithFirstTrackId } from "@/entities/playlist";
 import { useTrack } from "@/features/player";
 import { useLocalPlaylistAllTrackIds } from "../../hooks";
+import { toSrc } from "@/shared/lib/utils";
 
 interface PlaylistRowProps {
     playlist: PlaylistWithFirstTrackId;
@@ -21,9 +22,9 @@ export const PlaylistRow = memo(({ playlist, trackId, onAddClick }: PlaylistRowP
     return (
         <Flex align="center" gap="sm">
             <Cover
-                alt={track?.title ?? ""}
-                seed={track?.title}
-                src={track?.coverSrc ?? undefined}
+                alt={playlist.title}
+                seed={track?.title ?? playlist.title}
+                src={toSrc(playlist.coverPath) ?? track?.coverSrc ?? undefined}
                 size="sm"
             />
 

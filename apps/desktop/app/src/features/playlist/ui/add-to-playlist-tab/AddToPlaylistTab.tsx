@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Flex, Input, SpinnerLoader } from "@zelefy/ui";
 import type { LocalTrackResponse } from "@/entities/track";
 import { useAddLocalPlaylistEnd, useLocalPlaylistsWithFirstTrackId } from "../../hooks";
-import { PlaylistRow } from "../PlaylistRow";
+import { PlaylistRow } from "../playlist-row";
 
 interface AddToPlaylistTabProps {
     track: LocalTrackResponse;

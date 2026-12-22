@@ -15,6 +15,11 @@ export interface PlaylistWithFirstTrackId extends Playlist {
     trackId: number | null;
 }
 
+export interface PlaylistStats {
+    trackCount: number;
+    totalDurationMs: number;
+}
+
 export interface NewPlaylist {
     title: string;
     description: string | null;

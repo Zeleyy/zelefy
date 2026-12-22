@@ -25,5 +25,5 @@ redis = { workspace = true }
 tracing = { workspace = true }
 tracing-subscriber = { workspace = true }
 hyper = { version = "1.13.1", features = ["full"] }
-hyper-util = { version = "0.1.21", features = ["full", "client-legacy"] }
+hyper-util = { version = "0.1.22", features = ["full", "client-legacy"] }
 http-body-util = "0.1.5"

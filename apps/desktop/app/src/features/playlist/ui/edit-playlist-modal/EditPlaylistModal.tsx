@@ -19,12 +19,15 @@ const fields: {
     { name: "description", i18nKey: "description" },
 ];
 
-export const EdtiPlaylistModal = ({ playlistId, onClose }: ModalComponentProps<"editPlaylist">) => {
+export const EditPlaylistModal = ({ playlistId, onClose }: ModalComponentProps<"editPlaylist">) => {
     const { t } = useTranslation();
     const numericId = typeof playlistId === "number" ? playlistId : null;
     const { data: playlist, isLoading } = useLocalPlaylist(numericId);
 
-    const { mutate: updateLocalPlaylist } = useUpdateLocalPlaylist();
+    // TODO: remote
+    const { mutate: updateLocalPlaylist, playlistPending } = useUpdateLocalPlaylist(
+        numericId as number,
+    );
 
     const cover = useImageDraft(toSrc(playlist?.coverPath), "cover");
 
@@ -53,7 +56,6 @@ export const EdtiPlaylistModal = ({ playlistId, onClose }: ModalComponentProps<"
 
         updateLocalPlaylist(
             {
-                playlistId: playlist.playlistId,
                 update: {
                     title: draft.title || undefined,
                     description: draft.description || null,
@@ -76,7 +78,9 @@ export const EdtiPlaylistModal = ({ playlistId, onClose }: ModalComponentProps<"
                     <Button variant="secondary" onClick={() => onClose()}>
                         {t("common.cancel")}
                     </Button>
-                    <Button onClick={handleSave}>{t("common.save")}</Button>
+                    <Button onClick={handleSave} disabled={playlistPending}>
+                        {t("common.save")}
+                    </Button>
                 </Flex>
             }
         >

@@ -17,12 +17,13 @@ import { useOptimisticOrder } from "@/shared/lib/hooks";
 import { type PlaylistId } from "@/entities/playlist";
 import {
     useLocalPlaylist,
+    useLocalPlaylistStats,
     useLocalPlaylistTrackIds,
     usePlaylistActions,
 } from "@/features/playlist";
 import { useWaveform } from "@/features/waveform";
 import {
-    PlayerTrackHero,
+    PlaylistTrackHero,
     selectCurrentPlaylistId,
     selectCurrentTrackId,
     useExportLocalTrackWithDialog,
@@ -42,6 +43,7 @@ export const PlaylistPage = () => {
     const { handleExport, isPending, pendingTrackId } = useExportLocalTrackWithDialog();
 
     const { data: playlist } = useLocalPlaylist(localId ?? null);
+    const { data: stats } = useLocalPlaylistStats(localId ?? null);
     const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, isError, error } =
         useLocalPlaylistTrackIds(localId ?? null);
 
@@ -102,12 +104,14 @@ export const PlaylistPage = () => {
 
     return (
         <>
-            <PlayerTrackHero
+            <PlaylistTrackHero
                 track={track}
-                isCurrentTrack={isCurrentPlaylist}
+                playlist={playlist}
+                isCurrentPlaylist={isCurrentPlaylist}
+                onPlaylistPlay={() => void play(0)}
                 isSaving={isPending && track?.trackId === pendingTrackId}
                 waveformData={waveform}
-                onTogglePlay={() => void (isCurrentPlaylist ? togglePlay() : play())}
+                onTrackTogglePlay={() => void (isCurrentPlaylist ? togglePlay() : play())}
                 onAddToPlaylistClick={() => {
                     if (!track?.trackId) return;
                     openModal("addToPlaylist", { trackId: track.trackId });
@@ -119,6 +123,7 @@ export const PlaylistPage = () => {
                 onSaveClick={() => {
                     void handleExport(localId);
                 }}
+                stats={{ count: stats?.trackCount, totalTime: stats?.totalDurationMs }}
             />
 
             <Flex gap="xs">

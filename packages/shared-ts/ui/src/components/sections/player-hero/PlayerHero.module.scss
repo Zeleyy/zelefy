@@ -1,4 +1,4 @@
-.track {
+.player {
     background-color: var(--bg-secondary);
     padding: var(--spacing-lg);
     border-radius: var(--radius-lg);
@@ -36,21 +36,16 @@
         text-overflow: ellipsis;
         white-space: nowrap;
     }
-
-    &__likeButton {
-        gap: var(--spacing-2xs);
-        font-weight: var(--font-weight-semibold);
-    }
 }
 
 @container (max-width: 1000px) {
-    .track__title {
+    .player__title {
         font-size: var(--font-size-2xl);
     }
 }
 
 @container (max-width: 900px) {
-    .track {
+    .player {
         background-image:
             linear-gradient(
                 color-mix(in srgb, var(--bg-secondary) 50%, transparent),
@@ -60,7 +55,7 @@
         gap: 0;
     }
 
-    .track__cover {
+    .player__cover {
         visibility: hidden;
         width: 0;
     }

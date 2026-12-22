@@ -1,2 +1,2 @@
-export { playlistKeys } from "./playlistKeys";
+export { playlistKeys, playlistMutationKeys } from "./playlistKeys";
 export * from "./playlistOptions";

@@ -46,6 +46,22 @@ impl PlaylistWithFirstTrackId {
     }
 }
 
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PlaylistStats {
+    pub track_count: i64,
+    pub total_duration_ms: i64,
+}
+
+impl PlaylistStats {
+    pub fn from_row(row: &Row<'_>) -> rusqlite::Result<Self> {
+        Ok(Self {
+            track_count: row.get("track_count")?,
+            total_duration_ms: row.get("total_duration_ms")?,
+        })
+    }
+}
+
 pub struct PlaylistRow {
     pub playlist: Playlist,
     pub rank: Option<f64>,

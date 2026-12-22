@@ -3,8 +3,8 @@ import { Modal, SpinnerLoader, Tabs, type TabItem } from "@zelefy/ui";
 import type { ModalComponentProps } from "@/shared/lib/stores";
 import { useLocalTrackDetails } from "@/features/player";
 import { useMemo, useState } from "react";
-import { CreatePlaylistTab } from "../CreatePlaylistTab";
-import { AddToPlaylistTab } from "../AddToPlaylistTab";
+import { CreatePlaylistTab } from "../create-playlist-tab";
+import { AddToPlaylistTab } from "../add-to-playlist-tab";
 
 type AddToPlaylistTab = "add" | "create";
 

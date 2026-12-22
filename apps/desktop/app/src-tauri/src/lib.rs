@@ -123,6 +123,7 @@ pub fn run() {
             commands::playlists::add_local_playlist_track_end,
             commands::playlists::remove_local_playlist_track,
             commands::playlists::replace_local_playlist_track,
+            commands::playlists::get_local_playlist_stats,
             commands::profiles::get_local_profile_by_id,
             commands::profiles::get_local_profiles_by_ids,
             commands::profiles::update_local_profile,

@@ -7,8 +7,8 @@ use crate::{
     },
     models::{
         playlists::{
-            NewPlaylist, Playlist, PlaylistCursor, PlaylistRow, PlaylistWithFirstTrackId,
-            PlaylistWithFirstTrackIds, UpdatePlaylist,
+            NewPlaylist, Playlist, PlaylistCursor, PlaylistRow, PlaylistStats,
+            PlaylistWithFirstTrackId, PlaylistWithFirstTrackIds, UpdatePlaylist,
         },
         utils::SearchQuery,
     },
@@ -283,6 +283,20 @@ pub fn get_cover_file(
     )?
     .query_row(params![playlist_id], |r| Ok((r.get(0)?, r.get(1)?)))
     .optional()
+}
+
+pub fn get_stats(conn: &Connection, playlist_id: i64) -> rusqlite::Result<PlaylistStats> {
+    conn.prepare_cached(
+        r#"
+            SELECT
+                COUNT(pt.track_id) AS track_count,
+                COALESCE(SUM(t.duration_ms), 0) AS total_duration_ms
+            FROM playlist_tracks pt
+            JOIN tracks t ON t.track_id = pt.track_id
+            WHERE pt.playlist_id = ?1
+        "#,
+    )?
+    .query_one(params![playlist_id], PlaylistStats::from_row)
 }
 
 pub fn set_cover_file_id(

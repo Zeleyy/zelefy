@@ -6,6 +6,7 @@ export { useLocalPlaylistAllTrackIds } from "./useLocalPlaylistAllTrackIds";
 export { useCreateLocalPlaylist } from "./useCreateLocalPlaylist";
 export { useUpdateLocalPlaylist } from "./useUpdateLocalPlaylist";
 export { useDeleteLocalPlaylist } from "./useDeleteLocalPlaylist";
+export { useLocalPlaylistStats } from "./useLocalPlaylistStats";
 
 export { useAddLocalPlaylistEnd } from "./useAddLocalPlaylistEnd";
 export { useRemoveLocalPlaylistTrack } from "./useRemoveLocalPlaylistTrack";

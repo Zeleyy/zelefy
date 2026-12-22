@@ -1,0 +1,24 @@
+.stats {
+    background-color: color-mix(in srgb, var(--bg-surface) 75%, transparent);
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-radius: var(--radius-md);
+    aspect-ratio: 1;
+
+    &__count {
+        font-weight: var(--font-weight-bold);
+        font-size: var(--font-size-lg);
+    }
+
+    &__subtitle {
+        font-weight: var(--font-weight-semibold);
+        text-transform: uppercase;
+        font-size: var(--font-size-xs);
+    }
+
+    &__time {
+        color: var(--text-secondary);
+        font-weight: var(--font-weight-semibold);
+        font-variant-numeric: tabular-nums;
+        font-size: var(--font-size-sm);
+    }
+}

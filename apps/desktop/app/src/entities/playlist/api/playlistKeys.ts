@@ -5,6 +5,7 @@ export const playlistKeys = {
 
     details: () => [...playlistKeys.all, "detail"] as const,
     detail: (playlistId: PlaylistId) => [...playlistKeys.details(), playlistId] as const,
+    stats: (playlistId: PlaylistId) => [...playlistKeys.detail(playlistId), "stats"] as const,
 
     lists: () => [...playlistKeys.all, "list"] as const,
     listsWithFirstTrackId: () => [...playlistKeys.lists(), "with-first-track"] as const,
@@ -25,7 +26,6 @@ export const playlistKeys = {
 export const playlistMutationKeys = {
     all: ["playlist"] as const,
 
-    local: () => [...playlistMutationKeys.all, "local"] as const,
-
-    updateLocalPlaylist: () => [...playlistMutationKeys.local(), "update-playlist"] as const,
+    updatePlaylist: (playlistId: PlaylistId) =>
+        [...playlistMutationKeys.all, "update-playlist", playlistId] as const,
 };
