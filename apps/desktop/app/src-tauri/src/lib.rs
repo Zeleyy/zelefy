@@ -1,5 +1,5 @@
 use desktop_core::{
-    audio::state::AudioState,
+    audio::{engine::PlayerEvent, state::AudioState},
     db::{init_db, DbState},
     jobs,
     servers::state::AppServers,
@@ -56,14 +56,32 @@ pub fn run() {
             app.manage(servers);
             app.manage(db.clone());
             let handle = app.handle().clone();
-            let jobs = jobs::spawn_worker(db, move |e| {
+            let jobs = jobs::spawn_worker(db.clone(), move |e| {
                 let _ = handle.emit("jobs://event", e);
             });
             app.manage(jobs);
 
             let handle = app.handle().clone();
-            app.manage(AudioState::new(move |event| {
-                let _ = handle.emit("player://event", event);
+            app.manage(AudioState::new(move |event| match event {
+                PlayerEvent::Listened { track_id } => {
+                    let db = db.clone();
+                    tauri::async_runtime::spawn_blocking(move || {
+                        let conn = db.lock();
+                        if let Err(e) = desktop_core::db::repository::play_history::create(
+                            &conn,
+                            &desktop_core::models::play_history::NewPlayHistory {
+                                track_id,
+                                profile_id: 0,
+                                listened_ms: 0,
+                            },
+                        ) {
+                            eprintln!("play history: {e}");
+                        }
+                    });
+                }
+                other => {
+                    let _ = handle.emit("player://event", other);
+                }
             }));
 
             if let Err(e) = refresh_asset_scope(app.handle()) {
@@ -102,6 +120,8 @@ pub fn run() {
             commands::tracks::get_local_tracks_paged,
             commands::tracks::update_local_track,
             commands::tracks::delete_local_track,
+            commands::tracks::get_history,
+            commands::tracks::clear_local_play_history,
             commands::audio::player_load_local,
             commands::audio::player_play,
             commands::audio::player_pause,

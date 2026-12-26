@@ -3,7 +3,7 @@ use desktop_core::{
     db::DbState,
     services,
 };
-use std::path::PathBuf;
+use std::{path::PathBuf, time::Duration};
 use tauri::{async_runtime::spawn_blocking, AppHandle, Manager, State};
 
 #[tauri::command]
@@ -13,7 +13,7 @@ pub async fn player_load_local(
     audio: State<'_, AudioState>,
     db: State<'_, DbState>,
 ) -> Result<(), String> {
-    let path = {
+    let (path, duration) = {
         let conn = db.lock();
         let response = services::tracks::load_track(&conn, track_id).map_err(|e| e.to_string())?;
 
@@ -22,14 +22,17 @@ pub async fn player_load_local(
             .audio
             .ok_or("no audio file for track")?;
 
-        PathBuf::from(&file.full_path)
+        (
+            PathBuf::from(&file.full_path),
+            Duration::from_millis(response.track.duration_ms as u64),
+        )
     };
 
     if !path.is_file() {
         return Err(format!("file not found: {}", path.display()));
     }
 
-    audio.load(path, autoplay);
+    audio.load(track_id, duration, path, autoplay);
     Ok(())
 }
 

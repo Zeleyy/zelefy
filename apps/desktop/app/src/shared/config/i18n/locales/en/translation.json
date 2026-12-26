@@ -20,6 +20,10 @@
         "apply": "Apply",
         "download": "Download",
         "downloaded": "Downloaded",
+        "date": {
+            "today": "Today",
+            "yesterday": "Yesterday"
+        },
         "in_development": "Coming soon"
     },
     "feature": {
@@ -237,6 +241,24 @@
         "your": "Your playlists",
         "local": "Local",
         "see_all": "See all"
+    },
+    "library-collection": {
+        "history": {
+            "title": "History",
+            "clear": "Clear History",
+            "list": {
+                "empty": "No history yet",
+                "error": "Failed to load history"
+            },
+            "clear_confirm": {
+                "title": "Clear listening history?",
+                "description": "All records of your played tracks will be permanently deleted.",
+                "confirm": "Clear"
+            }
+        },
+        "local": {
+            "title": "Local"
+        }
     },
     "offline": {
         "title": "Offline library",

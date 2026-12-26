@@ -8,13 +8,49 @@ use std::{
     str::FromStr,
     sync::mpsc::{self, Receiver, RecvTimeoutError, Sender},
     thread,
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 use crate::audio::errors::EngineError;
 
+const MIN_LISTEN: Duration = Duration::from_secs(30);
+const MAX_STEP: Duration = Duration::from_secs(1);
+
+#[derive(Default)]
+pub struct ListenTracker {
+    track_id: Option<i64>,
+    threshold: Duration,
+    listened: Duration,
+    last_tick: Option<Instant>,
+}
+
+impl ListenTracker {
+    pub fn start(&mut self, track_id: i64, duration: Duration) {
+        *self = Self {
+            track_id: Some(track_id),
+            threshold: MIN_LISTEN.min(duration / 2),
+            ..Self::default()
+        };
+    }
+
+    pub fn tick(&mut self, playing: bool) -> Option<i64> {
+        let now = Instant::now();
+        if let Some(prev) = self.last_tick {
+            self.listened += (now - prev).min(MAX_STEP);
+        }
+        self.last_tick = playing.then_some(now);
+
+        if self.listened < self.threshold {
+            return None;
+        }
+        self.track_id.take()
+    }
+}
+
 pub enum Command {
     Load {
+        track_id: i64,
+        duration: Duration,
         path: PathBuf,
         autoplay: bool,
     },
@@ -74,9 +110,17 @@ fn make_player(
     rename_all_fields = "camelCase"
 )]
 pub enum PlayerEvent {
-    Position { seconds: f64 },
+    Position {
+        seconds: f64,
+    },
     Ended,
-    Error { message: String },
+    Error {
+        message: String,
+    },
+    #[serde(skip)]
+    Listened {
+        track_id: i64,
+    },
 }
 
 #[derive(Clone)]
@@ -111,19 +155,28 @@ fn run(rx: Receiver<Command>, emit: impl Fn(PlayerEvent)) {
     };
     let mut player: Option<Player> = None;
     let mut current_path: Option<PathBuf> = None;
+    let mut tracker = ListenTracker::default();
 
     let mut volume = 1.0_f32;
     let mut ended_sent = true;
 
     loop {
         match rx.recv_timeout(Duration::from_millis(200)) {
-            Ok(Command::Load { path, autoplay }) => {
+            Ok(Command::Load {
+                track_id,
+                duration,
+                path,
+                autoplay,
+            }) => {
                 player = None;
                 match make_player(&device, &path, volume, !autoplay) {
                     Ok(p) => {
-                        player = Some(p);
-                        current_path = Some(path);
-                        ended_sent = false;
+                        tracker.start(track_id, duration);
+                        {
+                            player = Some(p);
+                            current_path = Some(path);
+                            ended_sent = false;
+                        }
                     }
                     Err(message) => {
                         current_path = None;
@@ -207,6 +260,13 @@ fn run(rx: Receiver<Command>, emit: impl Fn(PlayerEvent)) {
             }
             Err(RecvTimeoutError::Timeout) => {}
             Err(RecvTimeoutError::Disconnected) => break,
+        }
+
+        let playing = player
+            .as_ref()
+            .is_some_and(|p| !p.is_paused() && !p.empty());
+        if let Some(track_id) = tracker.tick(playing) {
+            emit(PlayerEvent::Listened { track_id });
         }
 
         if let Some(p) = &player {

@@ -3,6 +3,7 @@ use std::path::PathBuf;
 use desktop_core::{
     db::{repository, DbState},
     models::{
+        play_history::{PlayHistoryCursor, PlayHistoryPage},
         tracks::{
             LocalTrackCursor, LocalTrackIdsPage, LocalTrackResponse, LocalTracksPage,
             UpdateTrackRequest,
@@ -124,4 +125,32 @@ pub fn update_local_track(
 #[tauri::command]
 pub fn delete_local_track(db: State<'_, DbState>, track_id: i64) -> Result<i64, String> {
     services::tracks::delete_local_track(&db, track_id).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn get_history(
+    db: State<'_, DbState>,
+    profile_id: i64,
+    after: Option<PlayHistoryCursor>,
+    limit: Option<u32>,
+) -> Result<PlayHistoryPage, String> {
+    let (limit, fetch) = PlayHistoryPage::resolve_limits(limit, 50, 200);
+
+    let mut conn = db.lock();
+
+    let history = repository::play_history::get_by_profile_id(&mut conn, profile_id, after, fetch)
+        .map_err(|e| e.to_string())?;
+
+    Ok(PlayHistoryPage::from_fetched(history, limit, |h| {
+        PlayHistoryCursor {
+            history_id: h.history_id,
+            played_at: h.played_at,
+        }
+    }))
+}
+
+#[tauri::command]
+pub fn clear_local_play_history(db: State<'_, DbState>, profile_id: i64) -> Result<(), String> {
+    let conn = db.lock();
+    repository::play_history::clear(&conn, profile_id).map_err(|e| e.to_string())
 }

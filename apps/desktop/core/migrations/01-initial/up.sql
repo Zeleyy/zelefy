@@ -68,15 +68,15 @@ CREATE TABLE jobs (
     job_id INTEGER PRIMARY KEY,
     job_kind_id INTEGER NOT NULL REFERENCES job_kinds (job_kind_id) ON DELETE RESTRICT,
     job_status_id INTEGER NOT NULL DEFAULT 0 REFERENCES job_statuses (job_status_id) ON DELETE RESTRICT,
-    -- 
+    --
     payload TEXT NOT NULL DEFAULT '{}' CHECK (json_valid (payload)),
     dedupe_key TEXT,
-    -- 
+    --
     priority INTEGER NOT NULL DEFAULT 0,
     attempts INTEGER NOT NULL DEFAULT 0,
     max_attempts INTEGER NOT NULL DEFAULT 3 CHECK (max_attempts >= 1),
     error TEXT,
-    -- 
+    --
     run_after INTEGER NOT NULL,
     created_at INTEGER NOT NULL DEFAULT (CAST(unixepoch ('subsec') * 1000 AS INTEGER)),
     started_at INTEGER,
@@ -94,8 +94,8 @@ WHERE
 
 CREATE INDEX idx_jobs_kind_status ON jobs (job_kind_id, job_status_id);
 
--- 
--- 
+--
+--
 CREATE TABLE libraries (
     library_id INTEGER PRIMARY KEY,
     path TEXT NOT NULL UNIQUE,
@@ -107,20 +107,20 @@ CREATE UNIQUE INDEX uq_libraries_primary ON libraries (is_primary)
 WHERE
     is_primary = 1;
 
--- 
+--
 CREATE TABLE files (
     file_id INTEGER PRIMARY KEY,
     file_type_id INTEGER NOT NULL REFERENCES file_types (file_type_id) ON DELETE RESTRICT,
-    -- 
+    --
     library_id INTEGER REFERENCES libraries (library_id) ON DELETE CASCADE,
     path TEXT NOT NULL,
     is_link INTEGER NOT NULL DEFAULT 0 CHECK (is_link IN (0, 1)),
     size_bytes INTEGER NOT NULL,
     hash TEXT,
-    -- 
+    --
     last_accessed_at INTEGER NOT NULL DEFAULT (CAST(unixepoch ('subsec') * 1000 AS INTEGER)),
     created_at INTEGER NOT NULL DEFAULT (CAST(unixepoch ('subsec') * 1000 AS INTEGER)),
-    -- 
+    --
     UNIQUE (library_id, path),
     CHECK ((is_link = 1) = (library_id IS NULL))
 ) STRICT;
@@ -133,13 +133,13 @@ CREATE INDEX idx_files_hash ON files (hash)
 WHERE
     hash IS NOT NULL;
 
--- 
--- 
+--
+--
 CREATE TABLE profiles (
     profile_id INTEGER PRIMARY KEY,
     display_name TEXT NOT NULL,
     permalink TEXT NOT NULL,
-    -- 
+    --
     avatar_file_id INTEGER REFERENCES files (file_id) ON DELETE SET NULL,
     banner_file_id INTEGER REFERENCES files (file_id) ON DELETE SET NULL,
     bio TEXT,
@@ -162,32 +162,32 @@ INSERT INTO
 VALUES
     (0, "Local User", "local");
 
--- 
+--
 CREATE TABLE remote_profiles (
     profile_id INTEGER PRIMARY KEY REFERENCES profiles (profile_id) ON DELETE CASCADE,
     server_id INTEGER NOT NULL REFERENCES servers (server_id) ON DELETE CASCADE,
     remote_id BLOB NOT NULL CHECK (length(remote_id) = 16),
     permalink TEXT NOT NULL,
-    -- 
+    --
     avatar_url TEXT,
     banner_url TEXT,
     is_verified INTEGER NOT NULL DEFAULT 0 CHECK (is_verified IN (0, 1)),
-    -- 
+    --
     remote_created_at INTEGER NOT NULL,
     remote_updated_at INTEGER,
     synced_at INTEGER NOT NULL DEFAULT (CAST(unixepoch ('subsec') * 1000 AS INTEGER)),
-    -- 
+    --
     followers_count INTEGER NOT NULL DEFAULT 0,
     following_count INTEGER NOT NULL DEFAULT 0,
     tracks_count INTEGER NOT NULL DEFAULT 0,
-    -- 
+    --
     UNIQUE (server_id, remote_id),
     UNIQUE (server_id, permalink)
 ) STRICT;
 
 CREATE INDEX idx_remote_profiles_user_id ON remote_profiles (remote_id);
 
--- 
+--
 CREATE TABLE profile_social_links (
     profile_id INTEGER NOT NULL REFERENCES profiles (profile_id) ON DELETE CASCADE,
     platform TEXT NOT NULL,
@@ -197,20 +197,20 @@ CREATE TABLE profile_social_links (
 ) STRICT,
 WITHOUT ROWID;
 
--- 
+--
 --
 CREATE TABLE tracks (
     track_id INTEGER PRIMARY KEY,
     local_uuid BLOB NOT NULL UNIQUE CHECK (length(local_uuid) = 16),
     title TEXT NOT NULL,
     metadata_artist TEXT,
-    -- 
+    --
     duration_ms INTEGER NOT NULL,
     genre TEXT,
     bpm INTEGER,
     key_signature TEXT,
     description TEXT,
-    -- 
+    --
     created_at INTEGER NOT NULL DEFAULT (CAST(unixepoch ('subsec') * 1000 AS INTEGER))
 ) STRICT;
 
@@ -236,11 +236,11 @@ CREATE TABLE remote_tracks (
     likes_count INTEGER NOT NULL DEFAULT 0,
     reposts_count INTEGER NOT NULL DEFAULT 0,
     comments_count INTEGER NOT NULL DEFAULT 0,
-    -- 
+    --
     remote_created_at INTEGER NOT NULL,
     remote_updated_at INTEGER,
     synced_at INTEGER NOT NULL DEFAULT (CAST(unixepoch ('subsec') * 1000 AS INTEGER)),
-    -- 
+    --
     UNIQUE (server_id, remote_id)
 ) STRICT;
 
@@ -250,7 +250,7 @@ CREATE TABLE track_files (
     track_id INTEGER NOT NULL REFERENCES tracks (track_id) ON DELETE CASCADE,
     file_id INTEGER NOT NULL REFERENCES files (file_id) ON DELETE CASCADE,
     file_type_id INTEGER NOT NULL REFERENCES file_types (file_type_id) ON DELETE RESTRICT,
-    -- 
+    --
     PRIMARY KEY (track_id, file_id),
     UNIQUE (track_id, file_type_id)
 ) STRICT,
@@ -258,7 +258,7 @@ WITHOUT ROWID;
 
 CREATE INDEX idx_track_files_file ON track_files (file_id);
 
--- 
+--
 CREATE TABLE track_artists (
     track_id INTEGER NOT NULL REFERENCES tracks (track_id) ON DELETE CASCADE,
     profile_id INTEGER NOT NULL REFERENCES profiles (profile_id) ON DELETE CASCADE,
@@ -276,8 +276,8 @@ CREATE TABLE track_likes (
 ) STRICT,
 WITHOUT ROWID;
 
--- 
--- 
+--
+--
 CREATE TABLE playlists (
     playlist_id INTEGER PRIMARY KEY,
     title TEXT NOT NULL,
@@ -296,16 +296,16 @@ CREATE TABLE remote_playlists (
     remote_id BLOB NOT NULL CHECK (length(remote_id) = 16),
     user_id BLOB NOT NULL CHECK (length(user_id) = 16),
     profile_id INTEGER REFERENCES profiles (profile_id) ON DELETE SET NULL,
-    -- 
+    --
     permalink TEXT NOT NULL,
     cover_url TEXT,
     is_album INTEGER NOT NULL DEFAULT 0 CHECK (is_album IN (0, 1)),
     is_private INTEGER NOT NULL DEFAULT 0 CHECK (is_private IN (0, 1)),
-    -- 
+    --
     remote_created_at INTEGER NOT NULL,
     remote_updated_at INTEGER,
     synced_at INTEGER NOT NULL DEFAULT (CAST(unixepoch ('subsec') * 1000 AS INTEGER)),
-    -- 
+    --
     UNIQUE (server_id, remote_id)
 ) STRICT;
 
@@ -324,10 +324,23 @@ CREATE INDEX idx_playlist_tracks_order ON playlist_tracks (playlist_id, position
 
 CREATE INDEX idx_playlist_tracks_track ON playlist_tracks (track_id);
 
+--
+CREATE TABLE play_history (
+    history_id INTEGER PRIMARY KEY,
+    profile_id INTEGER NOT NULL DEFAULT 0 REFERENCES profiles (profile_id) ON DELETE CASCADE,
+    track_id INTEGER NOT NULL REFERENCES tracks (track_id) ON DELETE CASCADE,
+    played_at INTEGER NOT NULL DEFAULT (CAST(unixepoch ('subsec') * 1000 AS INTEGER)),
+    listened_ms INTEGER NOT NULL DEFAULT 0 CHECK (listened_ms >= 0)
+) STRICT;
+
+CREATE INDEX idx_play_history_profile_played ON play_history (profile_id, played_at DESC, history_id DESC);
+
+CREATE INDEX idx_play_history_track ON play_history (track_id);
+
 -- ============================================================================
 -- FULL-TEXT SEARCH (FTS5) & TRIGGERS
 -- ============================================================================
--- 
+--
 -- Profiles
 CREATE VIRTUAL TABLE profiles_fts USING fts5 (
     permalink,
@@ -388,7 +401,7 @@ VALUES
 
 END;
 
--- 
+--
 -- Tracks
 CREATE VIRTUAL TABLE tracks_fts USING fts5 (
     title,
@@ -449,7 +462,7 @@ VALUES
 
 END;
 
--- 
+--
 -- Playlists
 CREATE VIRTUAL TABLE playlists_fts USING fts5 (
     title,

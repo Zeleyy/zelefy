@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button, Flex, InputLabel, Modal } from "@zelefy/ui";
 import type { ModalComponentProps } from "@/shared/lib/stores";
-import { useAddServer } from "../../model/useAddServer";
+import { useAddServer } from "../../model";
 
 export const AddServerModal = ({ onClose }: ModalComponentProps<"addServer">) => {
     const { t } = useTranslation();

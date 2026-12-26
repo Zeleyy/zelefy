@@ -1,9 +1,8 @@
 import { create } from "zustand";
-import type { ProfileId } from "@zelefy/types";
 
 interface SessionState {
-    profileId: ProfileId;
-    setProfileId: (profileId: ProfileId) => void;
+    profileId: number;
+    setProfileId: (profileId: number) => void;
     resetSession: () => void;
 }
 

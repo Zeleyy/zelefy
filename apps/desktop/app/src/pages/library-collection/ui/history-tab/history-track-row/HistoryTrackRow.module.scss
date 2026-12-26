@@ -1,0 +1,49 @@
+.row {
+    border-radius: var(--radius-sm);
+    transition: background-color 0.15s ease;
+    overflow: hidden;
+    cursor: pointer;
+    padding: var(--spacing-sm);
+
+    &:hover {
+        background-color: var(--bg-secondary);
+    }
+
+    &--playing {
+        .title {
+            color: var(--primary);
+        }
+    }
+}
+
+.track {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    min-width: 0;
+}
+
+.info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.title,
+.artist {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+}
+
+.title {
+    font-size: var(--font-size-sm);
+    color: var(--text-primary);
+}
+
+.artist {
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+}

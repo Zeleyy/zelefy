@@ -28,8 +28,13 @@ impl AudioState {
         }
     }
 
-    pub fn load(&self, path: PathBuf, autoplay: bool) {
-        self.engine.send(Command::Load { path, autoplay });
+    pub fn load(&self, track_id: i64, duration: Duration, path: PathBuf, autoplay: bool) {
+        self.engine.send(Command::Load {
+            track_id,
+            duration,
+            path,
+            autoplay,
+        });
     }
     pub fn play(&self) {
         self.engine.send(Command::Play);

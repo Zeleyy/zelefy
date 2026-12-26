@@ -10,6 +10,13 @@ import { SearchPlaylists } from "@/pages/search/ui/search-playlists";
 import { SearchUsers } from "@/pages/search/ui/search-users";
 import { useSearchTabStore } from "@/shared/lib/stores";
 
+const lazyComponent =
+    <T extends Record<string, unknown>>(factory: () => Promise<T>, name: keyof T) =>
+    async () => {
+        const module = await factory();
+        return { Component: module[name] as React.ComponentType };
+    };
+
 export const routes: RouteObject[] = [
     {
         path: "/",
@@ -22,10 +29,7 @@ export const routes: RouteObject[] = [
             },
             {
                 path: "search",
-                lazy: async () => {
-                    const { SearchPage } = await import("@/pages/search");
-                    return { Component: SearchPage };
-                },
+                lazy: lazyComponent(() => import("@/pages/search"), "SearchPage"),
                 children: [
                     {
                         index: true,
@@ -41,24 +45,44 @@ export const routes: RouteObject[] = [
             },
             {
                 path: "library",
-                lazy: async () => {
-                    const { LibraryPage } = await import("@/pages/library");
-                    return { Component: LibraryPage };
-                },
+                children: [
+                    {
+                        index: true,
+                        lazy: lazyComponent(() => import("@/pages/library"), "LibraryPage"),
+                    },
+                    {
+                        path: "collection",
+                        lazy: lazyComponent(
+                            () => import("@/pages/library-collection"),
+                            "LibraryCollectionPage",
+                        ),
+                        children: [
+                            { index: true, loader: () => redirect("local") },
+                            {
+                                path: "local",
+                                lazy: lazyComponent(
+                                    () => import("@/pages/library-collection"),
+                                    "LocalPlaylistsTab",
+                                ),
+                            },
+                            {
+                                path: "history",
+                                lazy: lazyComponent(
+                                    () => import("@/pages/library-collection"),
+                                    "HistoryTab",
+                                ),
+                            },
+                        ],
+                    },
+                ],
             },
             {
                 path: "offline",
-                lazy: async () => {
-                    const { OfflinePage } = await import("@/pages/offline");
-                    return { Component: OfflinePage };
-                },
+                lazy: lazyComponent(() => import("@/pages/offline"), "OfflinePage"),
             },
             {
                 path: "settings",
-                lazy: async () => {
-                    const { SettingsPage } = await import("@/pages/settings");
-                    return { Component: SettingsPage };
-                },
+                lazy: lazyComponent(() => import("@/pages/settings"), "SettingsPage"),
                 children: [
                     {
                         index: true,
@@ -66,38 +90,23 @@ export const routes: RouteObject[] = [
                     },
                     {
                         path: "general",
-                        lazy: async () => {
-                            const { GeneralSettings } = await import("@/pages/settings");
-                            return { Component: GeneralSettings };
-                        },
+                        lazy: lazyComponent(() => import("@/pages/settings"), "GeneralSettings"),
                     },
                     {
                         path: "appearance",
-                        lazy: async () => {
-                            const { AppearanceSettings } = await import("@/pages/settings");
-                            return { Component: AppearanceSettings };
-                        },
+                        lazy: lazyComponent(() => import("@/pages/settings"), "AppearanceSettings"),
                     },
                     {
                         path: "audio",
-                        lazy: async () => {
-                            const { AudioSettings } = await import("@/pages/settings");
-                            return { Component: AudioSettings };
-                        },
+                        lazy: lazyComponent(() => import("@/pages/settings"), "AudioSettings"),
                     },
                     {
                         path: "network",
-                        lazy: async () => {
-                            const { NetworkSettings } = await import("@/pages/settings");
-                            return { Component: NetworkSettings };
-                        },
+                        lazy: lazyComponent(() => import("@/pages/settings"), "NetworkSettings"),
                     },
                     {
                         path: "storage",
-                        lazy: async () => {
-                            const { StorageSettings } = await import("@/pages/settings");
-                            return { Component: StorageSettings };
-                        },
+                        lazy: lazyComponent(() => import("@/pages/settings"), "StorageSettings"),
                     },
                 ],
             },
@@ -113,10 +122,7 @@ export const routes: RouteObject[] = [
 
                     return { profileId };
                 },
-                lazy: async () => {
-                    const { ProfilePage } = await import("@/pages/profile");
-                    return { Component: ProfilePage };
-                },
+                lazy: lazyComponent(() => import("@/pages/profile"), "ProfilePage"),
             },
 
             {
@@ -131,10 +137,7 @@ export const routes: RouteObject[] = [
 
                     return { trackId };
                 },
-                lazy: async () => {
-                    const { TrackPage } = await import("@/pages/track");
-                    return { Component: TrackPage };
-                },
+                lazy: lazyComponent(() => import("@/pages/track"), "TrackPage"),
             },
             {
                 path: "playlist/:playlistId",
@@ -148,10 +151,7 @@ export const routes: RouteObject[] = [
 
                     return { playlistId };
                 },
-                lazy: async () => {
-                    const { PlaylistPage } = await import("@/pages/playlist");
-                    return { Component: PlaylistPage };
-                },
+                lazy: lazyComponent(() => import("@/pages/playlist"), "PlaylistPage"),
             },
 
             {
