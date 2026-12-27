@@ -327,6 +327,13 @@
                     "title": "Theme",
                     "dark": "Dark",
                     "light": "Light"
+                },
+                "color_scheme": {
+                    "title": "Color scheme",
+                    "orange": "Orange",
+                    "green": "Green",
+                    "purple": "Purple",
+                    "blue": "Blue"
                 }
             }
         },

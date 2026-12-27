@@ -1,7 +1,7 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { locale } from "@tauri-apps/plugin-os";
 import { i18n, initI18n, isLanguage, Language } from "@/shared/config";
-import { Theme, useCacheStore, useSettingsStore } from "@/shared/lib/stores";
+import { Theme, useCacheStore, useSettingsStore, applyColorScheme } from "@/shared/lib/stores";
 
 const waitForHydration = () =>
     new Promise<void>((resolve) => {
@@ -66,6 +66,6 @@ export const bootstrapApp = async (): Promise<void> => {
     }
 
     if (store.colorScheme) {
-        document.documentElement.setAttribute("data-color-scheme", store.colorScheme);
+        applyColorScheme(store.colorScheme, store.customColor);
     }
 };

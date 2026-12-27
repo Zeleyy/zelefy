@@ -1,0 +1,56 @@
+:root,
+[data-theme],
+[data-color-scheme] {
+    --primary: oklch(from var(--brand) clamp(var(--brand-l-min), l, var(--brand-l-max)) c h);
+    --primary-hover: oklch(from var(--primary) calc(l - 0.076) c h);
+    --primary-active: oklch(from var(--primary) calc(l + 0.024) c h);
+    --text-on-primary: oklch(from var(--primary) clamp(0, (0.62 - l) * 1000, 1) 0 h);
+
+    --primary-subtle-bg: color-mix(in srgb, var(--primary) 15%, transparent);
+    --primary-subtle-border: color-mix(in srgb, var(--primary) 30%, transparent);
+
+    --accent-subtle-bg: color-mix(in srgb, var(--accent) 15%, transparent);
+    --accent-subtle-border: color-mix(in srgb, var(--accent) 30%, transparent);
+
+    --success-subtle-bg: color-mix(in srgb, var(--success) 15%, transparent);
+    --success-subtle-border: color-mix(in srgb, var(--success) 30%, transparent);
+
+    --error-subtle-bg: color-mix(in srgb, var(--error) 15%, transparent);
+    --error-subtle-border: color-mix(in srgb, var(--error) 30%, transparent);
+
+    // Насыщенность подтона (0 = стерильный серый, 0.006 = лёгкий тинт под бренд)
+    --neutral-chroma: 0.006;
+
+    --neutral-50: oklch(from var(--brand) 0.985 var(--neutral-chroma) h);
+    --neutral-100: oklch(from var(--brand) 0.955 var(--neutral-chroma) h);
+    --neutral-200: oklch(from var(--brand) 0.895 var(--neutral-chroma) h);
+    --neutral-300: oklch(from var(--brand) 0.76 var(--neutral-chroma) h);
+    --neutral-400: oklch(from var(--brand) 0.56 var(--neutral-chroma) h);
+    --neutral-500: oklch(from var(--brand) 0.42 var(--neutral-chroma) h);
+    --neutral-600: oklch(from var(--brand) 0.3 var(--neutral-chroma) h);
+    --neutral-700: oklch(from var(--brand) 0.23 var(--neutral-chroma) h);
+    --neutral-800: oklch(from var(--brand) 0.165 var(--neutral-chroma) h);
+    --neutral-900: oklch(from var(--brand) 0.12 var(--neutral-chroma) h);
+    --neutral-950: oklch(from var(--brand) 0.08 var(--neutral-chroma) h);
+
+    // Поворот цветового круга (150deg даёт гармоничный контраст без резкой «кислотности»)
+    --accent-hue-shift: 150;
+
+    --accent: oklch(from var(--primary) l c calc(h + var(--accent-hue-shift)));
+    --accent-hover: oklch(from var(--accent) calc(l - 0.076) c h);
+    --text-on-accent: oklch(from var(--accent) clamp(0, (0.62 - l) * 1000, 1) 0 h);
+
+    // Success
+    --success: oklch(var(--status-l) var(--status-c) 148);
+    --success-hover: oklch(from var(--success) calc(l - 0.07) c h);
+    --text-on-success: oklch(from var(--success) clamp(0, (0.62 - l) * 1000, 1) 0 h);
+
+    // Error & Danger
+    --error: oklch(var(--status-l) var(--status-c) 25);
+    --error-border: oklch(from var(--error) calc(l - 0.12) c h);
+
+    --danger: var(--error);
+    --danger-hover: oklch(from var(--danger) calc(l - 0.07) c h);
+    --danger-active: oklch(from var(--danger) calc(l + 0.03) c h);
+    --text-on-danger: oklch(from var(--danger) clamp(0, (0.62 - l) * 1000, 1) 0 h);
+}

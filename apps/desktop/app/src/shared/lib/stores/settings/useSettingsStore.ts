@@ -9,11 +9,29 @@ export const Theme = {
 } as const;
 export type Theme = (typeof Theme)[keyof typeof Theme];
 
-export type ColorScheme = "orange" | "green" | "purple" | "blue";
+export const COLOR_PRESETS = ["orange", "green", "purple", "blue"] as const;
+export type ColorScheme = (typeof COLOR_PRESETS)[number] | "custom";
+
+export const DEFAULT_CUSTOM_COLOR = "#ec4899";
+
+export const applyColorScheme = (
+    scheme: ColorScheme,
+    customColor: string = DEFAULT_CUSTOM_COLOR,
+) => {
+    const root = document.documentElement;
+    root.setAttribute("data-color-scheme", scheme);
+
+    if (scheme === "custom") {
+        root.style.setProperty("--brand", customColor);
+    } else {
+        root.style.removeProperty("--brand");
+    }
+};
 
 interface SettingsState {
     theme?: Theme;
     colorScheme: ColorScheme;
+    customColor: string;
     language?: Language;
     isSidebarMinified: boolean;
     isMuted: boolean;
@@ -24,6 +42,7 @@ interface SettingsState {
     setTheme: (theme: Theme) => void;
     toggleTheme: () => void;
     setColorScheme: (scheme: ColorScheme) => void;
+    setCustomColor: (color: string) => void;
     setLanguage: (lang: Language) => void;
     toggleSidebar: () => void;
     setIsMuted: (isMuted: boolean) => void;
@@ -34,7 +53,7 @@ interface SettingsState {
 
 type PersistedSettings = Pick<
     SettingsState,
-    "theme" | "colorScheme" | "language" | "isSidebarMinified"
+    "theme" | "colorScheme" | "customColor" | "language" | "isSidebarMinified"
 >;
 
 export const useSettingsStore = create<SettingsState>()(
@@ -42,6 +61,7 @@ export const useSettingsStore = create<SettingsState>()(
         (set, get) => ({
             theme: undefined,
             colorScheme: "orange",
+            customColor: DEFAULT_CUSTOM_COLOR,
             language: undefined,
             isSidebarMinified: false,
             isMuted: false,
@@ -58,9 +78,14 @@ export const useSettingsStore = create<SettingsState>()(
                 set({ theme });
             },
             setColorScheme: (colorScheme) => {
-                document.documentElement.setAttribute("data-color-scheme", colorScheme);
+                applyColorScheme(colorScheme, get().customColor);
                 set({ colorScheme });
             },
+            setCustomColor: (customColor) => {
+                applyColorScheme("custom", customColor);
+                set({ customColor, colorScheme: "custom" });
+            },
+
             setLanguage: (language) => {
                 void i18n.changeLanguage(language);
                 set({ language });
@@ -77,6 +102,7 @@ export const useSettingsStore = create<SettingsState>()(
             partialize: (state) => ({
                 theme: state.theme,
                 colorScheme: state.colorScheme,
+                customColor: state.customColor,
                 language: state.language,
                 isSidebarMinified: state.isSidebarMinified,
                 isMuted: state.isMuted,
@@ -84,7 +110,10 @@ export const useSettingsStore = create<SettingsState>()(
             }),
             storage: createJSONStorage(() => tauriStorage),
             onRehydrateStorage: () => (state) => {
-                state?.setHasHydrated(true);
+                if (state) {
+                    applyColorScheme(state.colorScheme, state.customColor);
+                    state.setHasHydrated(true);
+                }
             },
         },
     ),

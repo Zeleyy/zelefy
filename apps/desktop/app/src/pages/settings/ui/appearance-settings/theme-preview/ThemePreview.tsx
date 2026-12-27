@@ -1,26 +1,42 @@
 import styles from "./ThemePreview.module.scss";
+import type { CSSProperties, ReactNode } from "react";
 import clsx from "clsx";
-import type { Theme } from "@/shared/lib/stores";
+import type { ColorScheme, Theme } from "@/shared/lib/stores";
 import { useActivationKey } from "@/shared/lib/hooks";
 
-interface ThemePreviewProps {
-    theme: Theme;
-    title?: string;
+type ThemePreviewProps = {
+    title?: ReactNode;
     isActive?: boolean;
-    onSelect?: (theme: Theme) => void;
-}
+    style?: CSSProperties;
+} & (
+    | { theme: Theme; colorScheme?: never; onSelect?: (theme: Theme) => void }
+    | { colorScheme: ColorScheme; theme?: never; onSelect?: (scheme: ColorScheme) => void }
+);
 
-export const ThemePreview = ({ theme, title, isActive, onSelect }: ThemePreviewProps) => {
-    const onKeyDown = useActivationKey(() => onSelect?.(theme));
+export const ThemePreview = ({
+    theme,
+    colorScheme,
+    title,
+    isActive,
+    onSelect,
+    style,
+}: ThemePreviewProps) => {
+    const select = () => {
+        if (theme) onSelect?.(theme);
+        else onSelect?.(colorScheme);
+    };
+    const onKeyDown = useActivationKey(select);
 
     return (
         <div
             className={clsx(styles.preview, { [styles["preview--active"]]: isActive })}
-            onClick={() => onSelect?.(theme)}
+            onClick={select}
             onKeyDown={onKeyDown}
             data-theme={theme}
+            data-color-scheme={colorScheme}
             data-focusable
             tabIndex={0}
+            style={style}
         >
             <div className={styles.frame}>
                 <div className={styles.titlebar}>
