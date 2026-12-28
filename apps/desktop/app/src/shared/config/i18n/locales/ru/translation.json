@@ -39,6 +39,13 @@
         "theme": {
             "switch_to_light": "Переключить на светлую тему",
             "switch_to_dark": "Переключить на тёмную тему"
+        },
+        "search": {
+            "placeholder": "Поиск...",
+            "recent": {
+                "title": "Недавние",
+                "clear": "Очистить"
+            }
         }
     },
     "sidebar": {
@@ -259,7 +266,8 @@
             }
         },
         "local": {
-            "title": "Локальные"
+            "title": "Локальные",
+            "search": "Поиск..."
         }
     },
     "offline": {

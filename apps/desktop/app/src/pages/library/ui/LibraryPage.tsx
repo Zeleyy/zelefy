@@ -1,8 +1,7 @@
 import { useTranslation } from "react-i18next";
-import { Icon, PlaylistList } from "@zelefy/ui";
-import { useLocalPlaylistsWithFirstTrackId } from "@/features/playlist";
-import { PlaylistCardWithTrack } from "./PlaylistCardWithTrack";
 import { useNavigate } from "react-router";
+import { Icon, PlaylistList } from "@zelefy/ui";
+import { PlaylistCardWithTrack, useLocalPlaylistsWithFirstTrackId } from "@/features/playlist";
 
 export const LibraryPage = () => {
     const { t } = useTranslation();

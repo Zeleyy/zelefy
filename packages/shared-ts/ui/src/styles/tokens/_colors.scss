@@ -1,8 +1,8 @@
 :root {
     --brand-orange: #ff5500;
     --brand-green: oklch(86% 0.23 150.4);
-    --brand-purple: #8b5cf6;
-    --brand-blue: #3b82f6;
+    --brand-purple: oklch(74% 0.23 305);
+    --brand-blue: oklch(75% 0.2 250);
 
     --brand: var(--brand-orange);
 }

@@ -31,3 +31,70 @@
     height: 16px;
     background-color: var(--border-subtle);
 }
+
+.search {
+    &Wrapper {
+        flex: 1;
+        max-width: 600px;
+        position: relative;
+    }
+
+    &__history {
+        &:focus-within {
+            .search__dropdown {
+                opacity: 1;
+                visibility: visible;
+                transform: translate(-50%, 0);
+                pointer-events: auto;
+            }
+        }
+    }
+
+    &__dropdown {
+        position: absolute;
+        top: calc(100% + var(--spacing-xs));
+        left: 50%;
+
+        min-width: 400px;
+        width: 100%;
+        max-width: calc(100vw - 32px);
+
+        background-color: var(--bg-surface);
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-subtle);
+        padding: var(--spacing-xs);
+        z-index: 100;
+
+        opacity: 0;
+        visibility: hidden;
+        transform: translate(-50%, -6px);
+        pointer-events: none;
+        transition:
+            opacity 0.15s ease,
+            transform 0.15s ease,
+            visibility 0.15s ease;
+    }
+
+    &__title {
+        color: var(--text-secondary);
+        font-weight: var(--font-weight-semibold);
+        font-size: var(--font-size-sm);
+        text-transform: uppercase;
+    }
+
+    &__query {
+        padding: var(--spacing-3xs) var(--spacing-2xs) var(--spacing-3xs) var(--spacing-sm);
+        justify-content: space-between;
+
+        &:focus-within,
+        &:hover {
+            .search__action {
+                visibility: visible;
+            }
+        }
+    }
+
+    &__action {
+        visibility: hidden;
+    }
+}

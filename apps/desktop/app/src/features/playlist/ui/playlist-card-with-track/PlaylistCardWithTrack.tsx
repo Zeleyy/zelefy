@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router";
-import { PlaylistCard } from "@zelefy/ui";
+import { MediaCard, type MediaCardSize } from "@zelefy/ui";
 import { queryClient } from "@/shared/api";
 import { toSrc } from "@/shared/lib/utils";
 import {
@@ -8,7 +8,12 @@ import {
 } from "@/entities/playlist";
 import { selectCurrentPlaylistId, usePlayerStore, useTrack } from "@/features/player";
 
-export const PlaylistCardWithTrack = ({ playlist }: { playlist: PlaylistWithFirstTrackId }) => {
+interface PlaylistCardWithTrackProps {
+    playlist: PlaylistWithFirstTrackId;
+    size?: MediaCardSize;
+}
+
+export const PlaylistCardWithTrack = ({ playlist, size }: PlaylistCardWithTrackProps) => {
     const navigate = useNavigate();
 
     const playTrack = usePlayerStore((s) => s.playTrack);
@@ -28,7 +33,7 @@ export const PlaylistCardWithTrack = ({ playlist }: { playlist: PlaylistWithFirs
     };
 
     return (
-        <PlaylistCard
+        <MediaCard
             title={playlist.title}
             coverSrc={toSrc(playlist.coverPath) ?? track?.coverSrc ?? undefined}
             isPlaying={isPlaying && isCurrentPlaylist}
@@ -43,6 +48,7 @@ export const PlaylistCardWithTrack = ({ playlist }: { playlist: PlaylistWithFirs
             onOpen={() => {
                 void navigate(`/playlist/${playlist.playlistId}`);
             }}
+            size={size}
         />
     );
 };

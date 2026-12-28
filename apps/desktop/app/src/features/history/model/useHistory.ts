@@ -1,8 +1,8 @@
 import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import { invoke } from "@tauri-apps/api/core";
+import { useEnsureTracks } from "@/features/player";
 import { historyKeys } from "../api";
 import type { PlayHistoryCursor, PlayHistoryPage } from "./types";
-import { useEnsureTracks } from "@/features/player";
 
 export const useHistory = (profileId: number | null) => {
     const query = useInfiniteQuery({
@@ -20,6 +20,7 @@ export const useHistory = (profileId: number | null) => {
         },
         enabled: profileId !== null,
         placeholderData: keepPreviousData,
+        staleTime: 60 * 1000,
     });
 
     const trackIds = query.data?.pages

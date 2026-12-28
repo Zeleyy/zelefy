@@ -1,9 +1,11 @@
 .card {
     padding: var(--spacing-2xs);
-    width: 188px;
     user-select: none;
+    width: min-content;
 
     .meta {
+        width: 0;
+        min-width: 100%;
         overflow: hidden;
 
         .title,
@@ -17,6 +19,7 @@
         .title {
             cursor: pointer;
             font-size: var(--font-size-sm);
+            font-weight: var(--font-weight-semibold);
 
             &:hover {
                 color: var(--text-secondary);

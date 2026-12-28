@@ -1,24 +1,28 @@
-import styles from "./PlaylistCard.module.scss";
+import styles from "./MediaCard.module.scss";
 import { Flex } from "../../primitives";
 import { CoverPlayOverlay } from "../covers";
 
-interface PlaylistCardProps {
+export type MediaCardSize = "lg" | "xl";
+
+export interface MediaCardProps {
     title: string;
     metadataArtist?: string | null;
     coverSrc?: string;
+    size?: MediaCardSize;
     isPlaying?: boolean;
     onPlayClick?: () => void;
     onOpen?: () => void;
 }
 
-export const PlaylistCard = ({
+export const MediaCard = ({
     title,
     metadataArtist,
     coverSrc,
+    size = "lg",
     isPlaying = false,
     onPlayClick,
     onOpen,
-}: PlaylistCardProps) => {
+}: MediaCardProps) => {
     return (
         <Flex direction="column" gap="2xs" className={styles.card}>
             <CoverPlayOverlay
@@ -28,7 +32,7 @@ export const PlaylistCard = ({
                 isPlaying={isPlaying}
                 onPlayClick={onPlayClick}
                 onCoverClick={onOpen}
-                size="lg"
+                size={size}
             />
 
             <Flex direction="column" className={styles.meta}>

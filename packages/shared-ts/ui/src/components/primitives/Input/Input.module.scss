@@ -10,6 +10,14 @@
     display: flex;
     align-items: center;
     width: 100%;
+
+    &:focus-within .icon {
+        color: var(--primary);
+    }
+
+    &:focus-within:has(.input--error) .icon {
+        color: var(--error-border);
+    }
 }
 
 .input {
@@ -83,6 +91,7 @@
     color: var(--text-secondary);
     pointer-events: none;
     user-select: none;
+    transition: color var(--transition-fast);
 
     &--left {
         left: 10px;

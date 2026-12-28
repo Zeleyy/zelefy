@@ -32,13 +32,19 @@
     "titlebar": {
         "back": "Back",
         "forward": "Forward",
-        "search_placeholder": "Search...",
         "minimize": "Minimize",
         "maximize": "Maximize",
         "close": "Close",
         "theme": {
             "switch_to_light": "Switch to light theme",
             "switch_to_dark": "Switch to dark theme"
+        },
+        "search": {
+            "placeholder": "Search",
+            "recent": {
+                "title": "Recent",
+                "clear": "Clear"
+            }
         }
     },
     "sidebar": {
@@ -257,7 +263,8 @@
             }
         },
         "local": {
-            "title": "Local"
+            "title": "Local",
+            "search": "Search"
         }
     },
     "offline": {

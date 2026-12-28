@@ -48,9 +48,9 @@ export const PlayerBar = () => {
                                                 {displayTrack?.metadataArtist}
                                             </span>
                                         </div>
-                                        <Button variant="ghost" radius="full" square>
+                                        {/*<Button variant="ghost" radius="full" square>
                                             <Icon name="player-heart" width={16} height={16} />
-                                        </Button>
+                                        </Button>*/}
                                     </Flex>
 
                                     <div className={styles.divider} />

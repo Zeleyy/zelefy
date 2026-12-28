@@ -29,7 +29,7 @@ export const AppearanceSettings = () => {
         } else {
             setCustom(customColor);
         }
-    }, [custom, setCustom, setCustomColor]);
+    }, [custom, customColor, setCustom, setCustomColor]);
 
     return (
         <>

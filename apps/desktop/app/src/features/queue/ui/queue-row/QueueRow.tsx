@@ -84,7 +84,7 @@ export const QueueRow = ({
             )}
 
             <div className={styles.queue__actions}>
-                <Button
+                {/*<Button
                     variant="ghost"
                     colorScheme={{ bgColorHover: "transparent" }}
                     square
@@ -93,7 +93,7 @@ export const QueueRow = ({
                     }}
                 >
                     <Icon name="player-heart" size={14} />
-                </Button>
+                </Button>*/}
 
                 {!isActive && (
                     <Button
