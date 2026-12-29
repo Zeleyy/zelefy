@@ -73,3 +73,18 @@ pub fn set_primary_library(db: State<'_, DbState>, library_id: i64) -> Result<()
     let mut conn = db.lock();
     services::libraries::set_primary_library(&mut conn, library_id).map_err(|e| e.to_string())
 }
+
+#[tauri::command]
+pub fn move_library_files(
+    db: State<'_, DbState>,
+    from_library_id: i64,
+    to_library_id: i64,
+) -> Result<(), String> {
+    services::libraries::move_library_files(&db, from_library_id, to_library_id)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn delete_user_library(db: State<'_, DbState>, library_id: i64) -> Result<(), String> {
+    services::libraries::delete_user_library(&db, library_id).map_err(|e| e.to_string())
+}

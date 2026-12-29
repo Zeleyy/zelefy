@@ -8,7 +8,8 @@ export const profileKeys = {
     stats: (profileId: ProfileId) => [...profileKeys.detail(profileId), "stats"] as const,
     links: (profileId: ProfileId) => [...profileKeys.detail(profileId), "links"] as const,
 
-    batch: (ids: ProfileId[]) => [...profileKeys.all, "batch", ids] as const,
+    batchs: () => [...profileKeys.all, "batch"] as const,
+    batch: (ids: ProfileId[]) => [...profileKeys.batchs(), ids] as const,
 };
 
 export const profileMutationKeys = {

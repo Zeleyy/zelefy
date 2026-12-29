@@ -1,0 +1,1 @@
+export { getLibraryName } from "./getLibraryName";

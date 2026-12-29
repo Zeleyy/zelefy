@@ -104,6 +104,8 @@ pub fn run() {
             commands::libraries::add_user_library,
             commands::libraries::update_user_library,
             commands::libraries::set_primary_library,
+            commands::libraries::move_library_files,
+            commands::libraries::delete_user_library,
             cache::commands::get_cache_root,
             cache::commands::set_cache_root,
             cache::commands::get_default_cache_root,

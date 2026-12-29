@@ -1,13 +1,17 @@
 import styles from "./StorageSettings.module.scss";
+import { useCallback } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import clsx from "clsx";
 import { Button, Dropdown, Flex, formatBytes, Icon, Input } from "@zelefy/ui";
 import { selectDirectory } from "@/shared/lib/utils";
 import { useActivationKey } from "@/shared/lib/hooks";
-import { useCacheStore } from "@/shared/lib/stores";
+import { confirm, openModal, useCacheStore } from "@/shared/lib/stores";
+import type { Library } from "@/entities/library";
 import {
+    getLibraryName,
     useCreateLibrary,
+    useDeleteLibrary,
     useLibrariesWithStats,
     useSetLibraryPrimary,
     useUpdateLibraryPath,
@@ -20,6 +24,7 @@ export const StorageSettings = () => {
     const { mutate: createLibrary } = useCreateLibrary();
     const { mutate: updateLibraryPath } = useUpdateLibraryPath();
     const { mutate: setLibraryPrimary } = useSetLibraryPrimary();
+    const { mutate: deleteLibrary } = useDeleteLibrary();
 
     const storages = librariesWithStats ?? [];
 
@@ -38,6 +43,23 @@ export const StorageSettings = () => {
             updateLibraryPath({ libraryId, path: selected });
         }
     };
+
+    const handleDeleteLibrary = useCallback(
+        async (library: Library) => {
+            const ok = await confirm({
+                title: t("settings.storage.confirm.delete_library.title"),
+                description: t("settings.storage.confirm.delete_library.description", {
+                    path: library.path,
+                }),
+                confirmLabel: t("settings.storage.confirm.delete_library.confirm"),
+                cancelLabel: t("common.cancel"),
+                variant: "danger",
+            });
+            if (!ok) return;
+            deleteLibrary(library.libraryId);
+        },
+        [t, deleteLibrary],
+    );
 
     const onKeyDown = useActivationKey(() => {
         void handleBrowseFolder();
@@ -73,19 +95,14 @@ export const StorageSettings = () => {
                                                 [styles.dotExternal]: !isPrimaryLibrary,
                                             })}
                                         />
-                                        {isPrimaryLibrary ? (
-                                            <>
-                                                <span className={styles.label}>
-                                                    {t("settings.storage.types.library")}
-                                                </span>
-                                                <span className={styles.badgePrimary}>Primary</span>
-                                            </>
-                                        ) : (
-                                            <span className={styles.label}>
-                                                {library.path.match(
-                                                    /([^\\/]+)[\\/]zelefy-data[\\/]/,
-                                                )?.[1] + "\\" || library.path}
-                                            </span>
+                                        <span className={styles.label}>
+                                            {getLibraryName(
+                                                library,
+                                                t("settings.storage.types.library"),
+                                            )}
+                                        </span>
+                                        {isPrimaryLibrary && (
+                                            <span className={styles.badgePrimary}>Primary</span>
                                         )}
                                     </div>
 
@@ -135,8 +152,15 @@ export const StorageSettings = () => {
                                                 disabled: isPrimaryLibrary,
                                             },
                                             {
+                                                label: t("settings.storage.actions.move"),
+                                                onClick: () =>
+                                                    openModal("moveLibraryFiles", {
+                                                        libraryId: library.libraryId,
+                                                    }),
+                                            },
+                                            {
                                                 label: t("common.delete"),
-                                                onClick: () => console.log("delete"),
+                                                onClick: () => void handleDeleteLibrary(library),
                                                 disabled: isPrimaryLibrary,
                                                 variant: "danger",
                                             },

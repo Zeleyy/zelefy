@@ -2,7 +2,10 @@ use rusqlite::{Connection, params, params_from_iter, types::Value};
 
 use crate::{
     db::utils::push_opt_nullable,
-    models::tracks::{NewTrack, UpdateTrack},
+    models::{
+        files::FileType,
+        tracks::{NewTrack, UpdateTrack},
+    },
 };
 
 pub fn create(conn: &Connection, track: &NewTrack) -> rusqlite::Result<i64> {
@@ -90,5 +93,25 @@ pub fn delete(conn: &Connection, track_id: i64) -> rusqlite::Result<i64> {
         "#,
         params![track_id],
         |row| row.get(0),
+    )
+}
+
+pub fn delete_orphaned_local_tracks(conn: &Connection) -> rusqlite::Result<usize> {
+    conn.execute(
+        r#"
+            DELETE FROM tracks
+            WHERE NOT EXISTS (
+                SELECT 1
+                FROM track_files tf
+                WHERE tf.track_id = tracks.track_id
+                  AND tf.file_type_id = ?1
+            )
+            AND NOT EXISTS (
+                SELECT 1
+                FROM remote_tracks rt
+                WHERE rt.track_id = tracks.track_id
+            )
+        "#,
+        params![FileType::Audio],
     )
 }

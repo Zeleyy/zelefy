@@ -134,6 +134,13 @@
                 "label": "files ({{count}})"
             }
         },
+        "move_library_files": {
+            "title": "Move library files",
+            "description_one": "Move {{count}} file ({{size}}) from \"{{source}}\" to the selected library?",
+            "description_other": "Move {{count}} files ({{size}}) from \"{{source}}\" to the selected library?",
+            "target_placeholder": "Select a library",
+            "confirm": "Move"
+        },
         "add_server": {
             "title": "Add server",
             "field": {
@@ -391,7 +398,15 @@
                 "browse": "Browse",
                 "options": "Options",
                 "set_primary": "Set as primary",
-                "add_library_folder": "Add library folder"
+                "add_library_folder": "Add library folder",
+                "move": "Move"
+            },
+            "confirm": {
+                "delete_library": {
+                    "title": "Delete library?",
+                    "description": "The library and all files in \"{{path}}\" will be permanently deleted from your disk.",
+                    "confirm": "Delete permanently"
+                }
             },
             "message": {
                 "success_updated": "The library has been updated successfully",

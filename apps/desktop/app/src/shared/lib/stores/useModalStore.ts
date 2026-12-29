@@ -8,6 +8,7 @@ export interface ModalPropsMap {
     editPlaylist: { playlistId: PlaylistId };
     editTrack: { trackId: TrackId };
     importTracks: { paths: string[] };
+    moveLibraryFiles: { libraryId: number };
     addServer: {};
     editProfile: { profileId: ProfileId };
     cropImage: ImageCropModalProps;

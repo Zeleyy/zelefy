@@ -6,7 +6,9 @@ export const trackKeys = {
     details: () => [...trackKeys.all, "detail"] as const,
     detail: (trackId: TrackId) => [...trackKeys.details(), trackId] as const,
     localDetail: (trackId: TrackId) => [...trackKeys.detail(trackId), "local"] as const,
-    batch: (ids: TrackId[]) => [...trackKeys.all, "batch", ids] as const,
+
+    batchs: () => [...trackKeys.all, "batch"] as const,
+    batch: (ids: TrackId[]) => [...trackKeys.batchs(), ids] as const,
 
     feeds: () => [...trackKeys.all, "feed"] as const,
 

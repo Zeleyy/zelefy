@@ -45,7 +45,12 @@ export const SearchRow = ({
             gap="md"
             style={{ "--cover-url": bgCoverSrc ? `url(${bgCoverSrc})` : "none" } as CSSProperties}
         >
-            <Cover src={resolvedCoverSrc} seed={track?.title} alt={title ?? ""} size="lg" />
+            <Cover
+                src={resolvedCoverSrc}
+                seed={title ?? track?.title}
+                alt={title ?? ""}
+                size="lg"
+            />
 
             <Flex direction="column" justify="space-between" gap="sm" className={styles.row__meta}>
                 <Flex gap="sm" align="flex-start">

@@ -83,3 +83,21 @@ pub fn delete_by_track_id(conn: &Connection, track_id: i64) -> rusqlite::Result<
         params![track_id],
     )? > 0)
 }
+
+pub fn get_paths_by_library(conn: &Connection, library_id: i64) -> rusqlite::Result<Vec<String>> {
+    let mut stmt =
+        conn.prepare_cached("SELECT path FROM files WHERE library_id = ?1 AND is_link = 0")?;
+    let rows = stmt.query_map(params![library_id], |row| row.get(0))?;
+    rows.collect()
+}
+
+pub fn move_to_library(
+    conn: &Connection,
+    from_library_id: i64,
+    to_library_id: i64,
+) -> rusqlite::Result<usize> {
+    conn.execute(
+        "UPDATE files SET library_id = ?2 WHERE library_id = ?1 AND is_link = 0",
+        params![from_library_id, to_library_id],
+    )
+}

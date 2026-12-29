@@ -137,6 +137,14 @@
                 "label": "Файлы ({{count}})"
             }
         },
+        "move_library_files": {
+            "title": "Перенос файлов библиотеки",
+            "description_one": "Перенести {{count}} файл ({{size}}) из «{{source}}» в выбранную библиотеку?",
+            "description_few": "Перенести {{count}} файла ({{size}}) из «{{source}}» в выбранную библиотеку?",
+            "description_many": "Перенести {{count}} файлов ({{size}}) из «{{source}}» в выбранную библиотеку?",
+            "target_placeholder": "Выберите библиотеку",
+            "confirm": "Перенести"
+        },
         "add_server": {
             "title": "Добавить сервер",
             "field": {
@@ -394,7 +402,15 @@
                 "browse": "Обзор",
                 "options": "Опции",
                 "set_primary": "Сделать основной",
-                "add_library_folder": "Добавить папку библиотеки"
+                "add_library_folder": "Добавить папку библиотеки",
+                "move": "Переместить"
+            },
+            "confirm": {
+                "delete_library": {
+                    "title": "Удалить библиотеку?",
+                    "description": "Библиотека и все файлы в папке «{{path}}» будут безвозвратно удалены с диска.",
+                    "confirm": "Удалить навсегда"
+                }
             },
             "message": {
                 "success_updated": "Библиотека успешно обновлена",
