@@ -6978,7 +6978,7 @@ dependencies = [
 
 [[package]]
 name = "zelefy_desktop"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "desktop-core",
  "serde",
