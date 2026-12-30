@@ -60,7 +60,7 @@ export const PlayerBar = () => {
                                     <div className={styles.divider}></div>
 
                                     <Flex align="center" gap="3xs" className={styles.shrinkPrevent}>
-                                        <Button
+                                        {/*<Button
                                             variant="ghost"
                                             radius="full"
                                             square
@@ -80,7 +80,7 @@ export const PlayerBar = () => {
                                             className={styles.tertiaryControl}
                                         >
                                             <Icon name="player-equalizer" width={16} height={16} />
-                                        </Button>
+                                        </Button>*/}
 
                                         <Button
                                             variant="ghost"

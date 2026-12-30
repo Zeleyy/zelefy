@@ -93,13 +93,14 @@ pub fn get_page_rows(
     limit: u32,
 ) -> rusqlite::Result<Vec<PlaylistRow>> {
     match search.and_then(SearchQuery::fts) {
-        Some(query) => get_search_page(conn, query, after, limit),
-        None => get_browse_page(conn, after, limit),
+        Some(query) => get_search_page(conn, query, search, after, limit),
+        None => get_browse_page(conn, search, after, limit),
     }
 }
 
 fn get_browse_page(
     conn: &Connection,
+    search: Option<&SearchQuery>,
     after: Option<PlaylistCursor>,
     limit: u32,
 ) -> rusqlite::Result<Vec<PlaylistRow>> {
@@ -110,16 +111,30 @@ fn get_browse_page(
         "FROM playlists p ",
         cover_join!(),
         " ",
-        "WHERE ?1 IS NULL OR (p.created_at, p.playlist_id) < (?1, ?2) ",
-        "ORDER BY p.created_at DESC, p.playlist_id DESC ",
-        "LIMIT ?3"
+        r#"
+            WHERE (?1 IS NULL OR (p.created_at, p.playlist_id) < (?1, ?2))
+              AND (
+                  ?4 IS NULL
+                  OR instr(ulower(p.title), ?4) > 0
+                  OR (p.description IS NOT NULL AND instr(ulower(p.description), ?4) > 0)
+              )
+              AND (
+                  ?5 IS NULL
+                  OR instr(ulower(p.title), ?5) > 0
+                  OR (p.description IS NOT NULL AND instr(ulower(p.description), ?5) > 0)
+              )
+            ORDER BY p.created_at DESC, p.playlist_id DESC
+            LIMIT ?3
+        "#
     ))?;
 
     let rows = stmt.query_map(
         params![
             after.map(|a| a.created_at),
             after.map(|a| a.playlist_id),
-            limit
+            limit,
+            search.and_then(SearchQuery::short1),
+            search.and_then(SearchQuery::short2),
         ],
         PlaylistRow::from_row,
     )?;
@@ -130,6 +145,7 @@ fn get_browse_page(
 fn get_search_page<Q: ToSql>(
     conn: &Connection,
     query: Q,
+    search: Option<&SearchQuery>,
     after: Option<PlaylistCursor>,
     limit: u32,
 ) -> rusqlite::Result<Vec<PlaylistRow>> {
@@ -163,13 +179,31 @@ fn get_search_page<Q: ToSql>(
                         )
                     )
                 )
+                AND (
+                    ?6 IS NULL
+                    OR instr(ulower(p.title), ?6) > 0
+                    OR (p.description IS NOT NULL AND instr(ulower(p.description), ?6) > 0)
+                )
+                AND (
+                    ?7 IS NULL
+                    OR instr(ulower(p.title), ?7) > 0
+                    OR (p.description IS NOT NULL AND instr(ulower(p.description), ?7) > 0)
+                )
             ORDER BY playlists_fts.rank ASC, p.created_at DESC, p.playlist_id DESC
             LIMIT ?5
         "#
     ))?;
 
     let rows = stmt.query_map(
-        params![query, rank, created_at, playlist_id, limit],
+        params![
+            query,
+            rank,
+            created_at,
+            playlist_id,
+            limit,
+            search.and_then(SearchQuery::short1),
+            search.and_then(SearchQuery::short2),
+        ],
         PlaylistRow::from_row,
     )?;
 
