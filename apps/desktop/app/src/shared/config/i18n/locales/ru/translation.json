@@ -32,7 +32,6 @@
     "titlebar": {
         "back": "Назад",
         "forward": "Вперёд",
-        "search_placeholder": "Поиск...",
         "minimize": "Свернуть",
         "maximize": "Развернуть",
         "close": "Закрыть",
@@ -139,9 +138,6 @@
         },
         "move_library_files": {
             "title": "Перенос файлов библиотеки",
-            "description_one": "Перенести {{count}} файл ({{size}}) из «{{source}}» в выбранную библиотеку?",
-            "description_few": "Перенести {{count}} файла ({{size}}) из «{{source}}» в выбранную библиотеку?",
-            "description_many": "Перенести {{count}} файлов ({{size}}) из «{{source}}» в выбранную библиотеку?",
             "target_placeholder": "Выберите библиотеку",
             "confirm": "Перенести"
         },

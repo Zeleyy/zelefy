@@ -61,7 +61,9 @@
             "tab": {
                 "add": {
                     "title": "Add to playlist",
-                    "search_placeholder": "Search playlists",
+                    "search": {
+                        "placeholder": "Search playlists"
+                    },
                     "empty": "No playlists yet"
                 },
                 "create": {
@@ -136,8 +138,6 @@
         },
         "move_library_files": {
             "title": "Move library files",
-            "description_one": "Move {{count}} file ({{size}}) from \"{{source}}\" to the selected library?",
-            "description_other": "Move {{count}} files ({{size}}) from \"{{source}}\" to the selected library?",
             "target_placeholder": "Select a library",
             "confirm": "Move"
         },
